@@ -1,12 +1,12 @@
 package dev.nilsschlegel.sso
 
 import dev.nilsschlegel.sso.api.configureErrors
+import dev.nilsschlegel.sso.api.profile.profileRoutes
 import io.github.nijasc.ktor.svelte.Svelte
-import io.ktor.server.application.Application
-import io.ktor.server.application.install
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.netty.Netty
-import io.ktor.server.routing.routing
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
+import io.ktor.server.routing.*
 
 fun main() {
     val settings = Settings.fromEnvironment()
@@ -29,5 +29,6 @@ fun Application.app(wiring: Wiring) {
     configureErrors()
 
     routing {
+        profileRoutes(wiring.getAllProfiles)
     }
 }

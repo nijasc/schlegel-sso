@@ -1,4 +1,5 @@
 import io.github.nijasc.ktor.svelte.gradle.DaisyTheme
+import io.github.nijasc.ktor.svelte.gradle.PackageManager
 
 plugins {
     id("kotlin-conventions")
@@ -32,6 +33,10 @@ tasks.named<JavaExec>("run") {
 svelte {
     frontendDir = layout.projectDirectory.dir("../frontend")
     agentsGuide = false
+    packageManager = PackageManager.Bun
+    dev {
+        openBrowser = false
+    }
     libraries {
         tailwind {
             typography()
@@ -41,7 +46,12 @@ svelte {
             defaultTheme(DaisyTheme.ShadcnLight)
             prefersDark(DaisyTheme.ShadcnDark)
         }
-        lucide()
+        lucide {
+            allIcons()
+        }
+        components()
+        routes()
+        toasts()
     }
 }
 

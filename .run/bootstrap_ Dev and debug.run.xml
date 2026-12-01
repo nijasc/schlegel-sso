@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="bootstrap: Dev and debug" type="CompoundRunConfigurationType">
-    <toRun name="bootstrap: Dev" type="GradleRunConfiguration" />
-    <toRun name="bootstrap: Debug app" type="Remote" />
-    <method v="2" />
-  </configuration>
+    <configuration default="false" name="bootstrap: Dev and debug" type="CompoundRunConfigurationType">
+        <toRun name="bootstrap: Dev" type="GradleRunConfiguration"/>
+        <toRun name="bootstrap: Debug app" type="Remote"/>
+        <method v="2"/>
+    </configuration>
 </component>

@@ -2,9 +2,9 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
 
-permissions: {}
+permissions: { }
 
 jobs:
   release-please:

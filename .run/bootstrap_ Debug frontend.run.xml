@@ -1,6 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="bootstrap: Debug frontend" type="JavascriptDebugType" uri="http://localhost:8080">
-    <mapping url="http://localhost:8080" local-file="$PROJECT_DIR$/frontend" />
-    <method v="2" />
-  </configuration>
+    <configuration default="false" name="bootstrap: Debug frontend" type="JavascriptDebugType"
+                   uri="http://localhost:8080">
+        <mapping url="http://localhost:8080" local-file="$PROJECT_DIR$/frontend"/>
+        <method v="2"/>
+    </configuration>
 </component>

@@ -1,4 +1,13 @@
 import { ApiError, request, type RequestOptions } from './client.js';
+import type { ProfilePreview } from './types.js';
+
+/** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+export const profilesList = (options?: RequestOptions) => request<ProfilePreview[]>('GET', '/api/profiles', { ...options, operation: 'profiles.list' });
+
+export const profiles = {
+    /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+    list: profilesList,
+};
 
 export interface ApiErrors {
 }
@@ -10,7 +19,7 @@ export function isApiError<K extends keyof ApiErrors>(error: unknown, operation:
     return error instanceof ApiError && error.operation === operation && (errorStatuses[operation] ?? []).includes(error.status);
 }
 
-export const api = {  };
+export const api = { profiles };
 
 function bindFetch<T extends object>(target: T, fetch: typeof globalThis.fetch): T {
     const bound: Record<string, unknown> = {};

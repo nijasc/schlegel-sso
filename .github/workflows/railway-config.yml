@@ -2,12 +2,12 @@ name: Railway config
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [ opened, synchronize, reopened, closed ]
     paths:
       - .railway/**
       - package.json
 
-permissions: {}
+permissions: { }
 
 jobs:
   plan:

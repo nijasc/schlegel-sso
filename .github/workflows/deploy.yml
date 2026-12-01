@@ -8,7 +8,7 @@ on:
         type: string
   workflow_dispatch:
 
-permissions: {}
+permissions: { }
 
 concurrency:
   group: deploy

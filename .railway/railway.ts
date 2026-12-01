@@ -1,4 +1,4 @@
-import { defineRailway, project, service } from 'railway/iac';
+import {defineRailway, project, service} from 'railway/iac';
 
 export default defineRailway(() => {
     const app = service('schlegel-sso', {

@@ -1,7 +1,17 @@
 package dev.nilsschlegel.sso
 
-class Wiring {
+import dev.nilsschlegel.sso.app.profile.GetAllProfiles
+import dev.nilsschlegel.sso.domain.profile.ProfileRepo
+import dev.nilsschlegel.sso.infrastructure.profile.ProfileRepoImpl
+
+class Wiring(
+    profileRepo: ProfileRepo,
+) {
+    val getAllProfiles: GetAllProfiles = GetAllProfiles(profileRepo)
+
     companion object {
-        fun inMemory(): Wiring = Wiring()
+        fun inMemory(): Wiring = Wiring(
+            profileRepo = ProfileRepoImpl()
+        )
     }
 }
