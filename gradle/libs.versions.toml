@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.4.21"
 ktor = "3.6.2"
-ktor-svelte = "1.10.0"
+ktor-svelte = "1.10.3"
 logback = "1.6.8"
 ktlint = "14.2.0"
 ideaExt = "1.4.1"
