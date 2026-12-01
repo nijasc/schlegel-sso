@@ -12,15 +12,88 @@ export const routeIds = {
 
 export type RouteName = keyof typeof routeIds;
 
-export type RouteArgs<T extends RouteId> =
+export type PathArgs<T extends RouteId> =
     RouteParams<T> extends Record<string, never>
         ? []
         : Partial<RouteParams<T>> extends RouteParams<T>
           ? [params?: { [K in keyof RouteParams<T>]: RouteParams<T>[K] | number }]
           : [params: { [K in keyof RouteParams<T>]: RouteParams<T>[K] | number }];
 
-function route<T extends RouteId>(id: T): (...args: RouteArgs<T>) => string {
-    return (...args) => (resolve as (id: string, params?: object) => string)(id, ...args);
+export interface LinkOptions<Q> {
+    query?: Q;
+}
+
+export type RouteArgs<T extends RouteId, Q = never> = [Q] extends [never]
+    ? PathArgs<T>
+    : [...PathArgs<T>, options?: LinkOptions<Q>];
+
+export type QueryField = 'string' | 'number' | 'boolean' | 'string[]' | 'number[]' | readonly [string, ...string[]];
+
+export type QuerySchema = Record<string, QueryField>;
+
+type QueryValue<F> = F extends 'string'
+    ? string
+    : F extends 'number'
+      ? number
+      : F extends 'boolean'
+        ? boolean
+        : F extends 'string[]'
+          ? string[]
+          : F extends 'number[]'
+            ? number[]
+            : F extends readonly (infer V)[]
+              ? V
+              : never;
+
+export type QueryOf<S> = { [K in keyof S]?: QueryValue<S[K]> };
+
+export function defineQuery<const S extends QuerySchema>(schema: S): S {
+    return schema;
+}
+
+function readValue(field: QueryField, values: string[]): unknown {
+    const first = values[0];
+    const number = (value: string) => (value.trim() === '' ? NaN : Number(value));
+    if (typeof field !== 'string') return first !== undefined && field.includes(first) ? first : undefined;
+    switch (field) {
+        case 'string':
+            return first;
+        case 'number':
+            return first !== undefined && Number.isFinite(number(first)) ? number(first) : undefined;
+        case 'boolean':
+            return first === 'true' ? true : first === 'false' ? false : undefined;
+        case 'string[]':
+            return values.length > 0 ? values : undefined;
+        case 'number[]': {
+            const numbers = values.map(number).filter(Number.isFinite);
+            return numbers.length > 0 ? numbers : undefined;
+        }
+    }
+}
+
+export function readQuery<const S extends QuerySchema>(source: URL | URLSearchParams, schema: S): QueryOf<S> {
+    const params = source instanceof URLSearchParams ? source : source.searchParams;
+    const query: Record<string, unknown> = {};
+    for (const [name, field] of Object.entries(schema)) {
+        const value = readValue(field, params.getAll(name));
+        if (value !== undefined) query[name] = value;
+    }
+    return query as QueryOf<S>;
+}
+
+function queryString(query: object | undefined): string {
+    const params = new URLSearchParams();
+    for (const [name, value] of Object.entries(query ?? {})) {
+        for (const item of Array.isArray(value) ? value : [value]) {
+            if (item !== undefined && item !== null) params.append(name, String(item));
+        }
+    }
+    const text = params.toString();
+    return text ? `?${text}` : '';
+}
+
+function route(id: string): (params?: object) => string {
+    return (params) => (resolve as (id: string, params?: object) => string)(id, ...(params === undefined ? [] : [params]));
 }
 
 export interface CurrentPage {
@@ -31,8 +104,8 @@ export interface ActiveOptions {
     below?: boolean;
 }
 
-export interface RouteLink<T extends RouteId> {
-    (...args: RouteArgs<T>): string;
+export interface RouteLink<T extends RouteId, Q = never> {
+    (...args: RouteArgs<T, Q>): string;
     readonly id: T;
     isActive(page: CurrentPage, options?: ActiveOptions): boolean;
     ariaCurrent(page: CurrentPage, options?: ActiveOptions): 'page' | 'true' | undefined;
@@ -42,11 +115,16 @@ function withoutGroups(id: string): string {
     return id.replace(/\/\([^/]+\)/g, '') || '/';
 }
 
-function link<T extends RouteId>(id: T): RouteLink<T> {
+function link<T extends RouteId, Q = never>(id: T, withParams = false): RouteLink<T, Q> {
+    const path = route(id);
     const own = withoutGroups(id);
     const isOpen = (page: CurrentPage) => page.route.id !== null && withoutGroups(page.route.id) === own;
     const isAbove = (page: CurrentPage) => own !== '/' && page.route.id !== null && withoutGroups(page.route.id).startsWith(own + '/');
-    return Object.assign(route(id), {
+    const href = (...args: unknown[]) => {
+        const options = (withParams ? args[1] : args[0]) as LinkOptions<object> | undefined;
+        return path(withParams ? (args[0] as object | undefined) : undefined) + queryString(options?.query);
+    };
+    return Object.assign(href as (...args: RouteArgs<T, Q>) => string, {
         id,
         isActive: (page: CurrentPage, options?: ActiveOptions) => isOpen(page) || (options?.below === true && isAbove(page)),
         ariaCurrent: (page: CurrentPage, options?: ActiveOptions) =>
@@ -55,8 +133,8 @@ function link<T extends RouteId>(id: T): RouteLink<T> {
 }
 
 export const routes = {
-    home: link(routeIds.home),
+    home: link<typeof routeIds.home, QueryOf<(typeof import('../../routes/+page'))['_query']>>(routeIds.home),
     profile: link(routeIds.profile),
-    profileId: link(routeIds.profileId),
+    profileId: link(routeIds.profileId, true),
     profileCreate: link(routeIds.profileCreate)
 };

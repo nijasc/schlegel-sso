@@ -29,6 +29,6 @@ fun Application.app(wiring: Wiring) {
     configureErrors()
 
     routing {
-        profileRoutes(wiring.getAllProfiles)
+        profileRoutes(wiring.getAllProfiles, wiring.getProfileById)
     }
 }

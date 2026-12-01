@@ -27,7 +27,7 @@ class ProfileRepoImpl : ProfileRepo {
         Profile(
             id = ProfileId(Uuid.parse("a6ec8951-c8b3-43c6-91d4-a7a1bbb2d02d")),
             name = "Nils",
-            "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fi.pinimg.com%2Foriginals%2F6e%2F59%2F95%2F6e599501252c23bcf02658617b29c894.jpg%3Fnii%3Dt&f=1&nofb=1&ipt=e0415033b25c93a867862917199c9cd7b71364940c1c2cc5e0878c06894600d7&ipo=images",
+            "https://imgs.search.brave.com/wqpTa64Mp7d_LaVbTyyb1UiKQ47ieoGT9Ptx33L-0UI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zd2Vl/dHBmcC5jb20vd3At/Y29udGVudC91cGxv/YWRzLzIwMjYvMDkv/Q2F0LVBmcC1CbGFj/ay0zLndlYnA",
             email = "me@nilsschlegel.dev",
             createdAt = Clock.System.now(),
             updatedAt = Clock.System.now(),
@@ -37,7 +37,7 @@ class ProfileRepoImpl : ProfileRepo {
         Profile(
             id = ProfileId(Uuid.parse("79cd826a-a3fb-4b73-b40d-7ba6d75549d5")),
             name = "Celine",
-            avatarUrl = "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse3.mm.bing.net%2Fth%2Fid%2FOIP.dF_HN-4S6X1L_nyAb9S6NwHaHa%3Fr%3D0%26pid%3DApi&f=1&ipt=d7328277f606e86bf2eb8f977d9897424bf5f4901cac8465ec6c48a1ca36c005&ipo=images",
+            avatarUrl = "https://imgs.search.brave.com/Dv3KqVeFey2FafzB8w7YAo5w-p4OKr5U6BDxUug9nYo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9waG90/b3N3aXNoLm9yZy93/cC1jb250ZW50L3Vw/bG9hZHMvY2F0LXBm/cC1icm93bi0xLmpw/Zw",
             email = "celine15rojko@gmail.com",
             createdAt = Clock.System.now(),
             updatedAt = Clock.System.now(),

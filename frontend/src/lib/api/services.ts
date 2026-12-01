@@ -1,12 +1,24 @@
 import { ApiError, request, type RequestOptions } from './client.js';
-import type { ProfilePreview } from './types.js';
+import type { PasskeyOptions, PasskeyVerification, PasskeyVerifyResult, ProfilePreview } from './types.js';
 
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
 export const profilesList = (options?: RequestOptions) => request<ProfilePreview[]>('GET', '/api/profiles', { ...options, operation: 'profiles.list' });
+/** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+export const profilesGet = (id: string | number, options?: RequestOptions) => request<ProfilePreview>('GET', `/api/profiles/${encodeURIComponent(id)}`, { ...options, operation: 'profiles.get' });
+/** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+export const profilesGetAuthPasskeyLoginOptions = (id: string | number, options?: RequestOptions) => request<PasskeyOptions>('GET', `/api/profiles/${encodeURIComponent(id)}/auth/passkey/login/options`, { ...options, operation: 'profiles.getAuthPasskeyLoginOptions' });
+/** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+export const profilesAuthPasskeyLoginVerify = (id: string | number, body: PasskeyVerification, options?: RequestOptions) => request<PasskeyVerifyResult>('POST', `/api/profiles/${encodeURIComponent(id)}/auth/passkey/login/verify`, { ...options, body, operation: 'profiles.authPasskeyLoginVerify' });
 
 export const profiles = {
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
     list: profilesList,
+    /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+    get: profilesGet,
+    /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+    getAuthPasskeyLoginOptions: profilesGetAuthPasskeyLoginOptions,
+    /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+    authPasskeyLoginVerify: profilesAuthPasskeyLoginVerify,
 };
 
 export interface ApiErrors {

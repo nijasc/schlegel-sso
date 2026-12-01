@@ -23,7 +23,7 @@ export default ts.config(
     prettier,
     ...svelte.configs.prettier,
     ...ktorSvelte.configs.recommended,
-    {languageOptions: {globals: {...globals.browser, ...globals.node}}},
-    {files: ['**/*.svelte', '**/*.svelte.ts'], languageOptions: {parserOptions: {parser: ts.parser}}},
-    {rules: {'svelte/no-navigation-without-resolve': 'off'}}
+    { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+    { files: ['**/*.svelte', '**/*.svelte.ts'], languageOptions: { parserOptions: { parser: ts.parser } } },
+    { rules: { 'svelte/no-navigation-without-resolve': 'off' } }
 );

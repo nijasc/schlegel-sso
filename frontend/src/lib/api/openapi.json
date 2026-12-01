@@ -24,6 +24,96 @@
                     }
                 }
             }
+        },
+        "/api/profiles/{id}": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfilePreview"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/profiles/{id}/auth/passkey/login/options": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/profiles/{id}/auth/passkey/login/verify": {
+            "post": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyVerification"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyVerifyResult"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -48,6 +138,115 @@
                             "string",
                             "null"
                         ]
+                    }
+                }
+            },
+            "PasskeyOptions": {
+                "type": "object",
+                "title": "PasskeyOptions",
+                "required": [
+                    "challenge",
+                    "rpId",
+                    "timeout",
+                    "userVerification",
+                    "allowCredentials"
+                ],
+                "properties": {
+                    "challenge": {
+                        "type": "string"
+                    },
+                    "rpId": {
+                        "type": "string"
+                    },
+                    "timeout": {
+                        "type": "integer"
+                    },
+                    "userVerification": {
+                        "type": "string"
+                    },
+                    "allowCredentials": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "PasskeyVerificationResponse": {
+                "type": "object",
+                "title": "PasskeyVerificationResponse",
+                "required": [
+                    "clientDataJSON",
+                    "authenticatorData",
+                    "signature"
+                ],
+                "properties": {
+                    "clientDataJSON": {
+                        "type": "string"
+                    },
+                    "authenticatorData": {
+                        "type": "string"
+                    },
+                    "signature": {
+                        "type": "string"
+                    },
+                    "userHandle": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "JsonElement": {
+                "type": "object",
+                "title": "JsonElement"
+            },
+            "PasskeyVerification": {
+                "type": "object",
+                "title": "PasskeyVerification",
+                "required": [
+                    "id",
+                    "rawId",
+                    "type",
+                    "response"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "rawId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "response": {
+                        "$ref": "#/components/schemas/PasskeyVerificationResponse"
+                    },
+                    "clientExtensionResults": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/JsonElement"
+                        }
+                    },
+                    "authenticatorAttachment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "PasskeyVerifyResult": {
+                "type": "object",
+                "title": "PasskeyVerifyResult",
+                "required": [
+                    "verified"
+                ],
+                "properties": {
+                    "verified": {
+                        "type": "boolean"
                     }
                 }
             }

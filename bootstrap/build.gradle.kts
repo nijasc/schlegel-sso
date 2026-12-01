@@ -34,6 +34,7 @@ svelte {
     frontendDir = layout.projectDirectory.dir("../frontend")
     agentsGuide = false
     packageManager = PackageManager.Bun
+    bunVersion = "1.4.5"
     dev {
         openBrowser = false
     }
