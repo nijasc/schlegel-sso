@@ -1,0 +1,52 @@
+name: Railway config
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - .railway/**
+      - package.json
+
+permissions: {}
+
+jobs:
+  plan:
+    if: ${{ github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e
+        with:
+          command: plan
+          cli-version: 5.77.0
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
+
+  apply:
+    if: ${{ github.event.action == 'closed' && github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - uses: railwayapp/config@71a26b7e0f7abd0a2c5700007f2dfe2722c1fb4e
+        with:
+          command: apply
+          cli-version: 5.77.0
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
