@@ -12,6 +12,7 @@ data class Profile(
     val avatarUrl: String?,
     val email: String,
     val permissions: List<Permission>,
+    val passwordHash: String?,
     val administrator: Boolean,
     val createdAt: Instant,
     val updatedAt: Instant

@@ -1,5 +1,6 @@
 package dev.nilsschlegel.sso.app.profile
 
+import dev.nilsschlegel.sso.app.hashPassword
 import dev.nilsschlegel.sso.domain.profile.Profile
 import dev.nilsschlegel.sso.domain.profile.ProfileId
 import dev.nilsschlegel.sso.domain.profile.ProfileRepo
@@ -23,13 +24,14 @@ class CreateProfile(
             name = new.name,
             avatarUrl = new.avatarUrl,
             email = new.email,
+            passwordHash = hashPassword(new.password),
             createdAt = Clock.System.now(),
             updatedAt = Clock.System.now(),
             permissions = emptyList(),
-            administrator = admin,
+            administrator = admin
         )
         repo.save(newProfile)
-        log.info { "Successfully created new profile (admin: $admin): $newProfile" }
+        log.info { "Successfully created new profile (admin: $admin): ${newProfile.id.value}" }
         return newProfile
     }
 }

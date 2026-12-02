@@ -22,6 +22,7 @@ object Profiles : Table("profiles") {
     val email = varchar("email", Profile.MAX_EMAIL_LENGTH).uniqueIndex()
     val permissions = array("permissions", EnumerationNameColumnType(Permission::class, 32))
     val administrator = bool("administrator").default(false)
+    val passwordHash = text("password_hash").nullable()
     val createdAt = timestamp("created_at")
     val updatedAt = timestamp("updated_At")
 
@@ -43,6 +44,7 @@ class ProfileRepoImpl : ProfileRepo {
             it[email] = profile.email
             it[permissions] = profile.permissions
             it[administrator] = profile.administrator
+            it[passwordHash] = profile.passwordHash
             it[createdAt] = profile.createdAt
             it[updatedAt] = Clock.System.now()
         }.single().toProfile()
@@ -65,6 +67,7 @@ private fun ResultRow.toProfile(): Profile = Profile(
     avatarUrl = this[Profiles.avatarUrl],
     email = this[Profiles.email],
     permissions = this[Profiles.permissions],
+    passwordHash = this[Profiles.passwordHash],
     createdAt = this[Profiles.createdAt],
     updatedAt = this[Profiles.updatedAt],
     administrator = this[Profiles.administrator]
