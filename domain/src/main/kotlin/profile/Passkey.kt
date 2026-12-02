@@ -1,5 +1,6 @@
 package dev.nilsschlegel.sso.domain.profile
 
+import dev.nilsschlegel.sso.domain.ProfileId
 import kotlin.time.Instant
 
 class Passkey(
@@ -23,6 +24,10 @@ interface PasskeyRepo {
         credentialId: String,
         signCount: Long,
     )
+
+    fun delete(credentialId: String)
+
+    fun deleteByProfile(profileId: ProfileId)
 }
 
 class PasskeyCeremony(

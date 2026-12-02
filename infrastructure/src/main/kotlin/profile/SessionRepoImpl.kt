@@ -1,19 +1,20 @@
 package dev.nilsschlegel.sso.infrastructure.profile
 
+import dev.nilsschlegel.sso.domain.ProfileId
 import dev.nilsschlegel.sso.domain.profile.Passkey
 import dev.nilsschlegel.sso.domain.profile.PasskeyRepo
-import dev.nilsschlegel.sso.domain.profile.ProfileId
 import dev.nilsschlegel.sso.domain.profile.ProfileSession
 import dev.nilsschlegel.sso.domain.profile.SessionRepo
+import dev.nilsschlegel.sso.infrastructure.Profiles
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
-import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.datetime.timestamp
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -80,8 +81,20 @@ class SessionRepoImpl : SessionRepo {
             session
         }
 
+    override fun rotate(
+        session: ProfileSession,
+        expectedTokenHash: String,
+    ): Boolean =
+        transaction {
+            Sessions.update({ (Sessions.id eq session.id) and (Sessions.tokenHash eq expectedTokenHash) }) { it.write(session) } == 1
+        }
+
     override fun delete(id: Uuid) {
         transaction { Sessions.deleteWhere { Sessions.id eq id } }
+    }
+
+    override fun deleteByProfile(profileId: ProfileId) {
+        transaction { Sessions.deleteWhere { Sessions.profileId eq profileId.value } }
     }
 
     override fun deleteExpired(now: Instant) {
@@ -137,6 +150,14 @@ class PasskeyRepoImpl : PasskeyRepo {
         transaction {
             Passkeys.update({ Passkeys.credentialId eq credentialId }) { it[Passkeys.signCount] = signCount }
         }
+    }
+
+    override fun delete(credentialId: String) {
+        transaction { Passkeys.deleteWhere { Passkeys.credentialId eq credentialId } }
+    }
+
+    override fun deleteByProfile(profileId: ProfileId) {
+        transaction { Passkeys.deleteWhere { Passkeys.profileId eq profileId.value } }
     }
 }
 

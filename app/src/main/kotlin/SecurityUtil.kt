@@ -12,6 +12,10 @@ private const val PASSWORD_ITERATIONS = 600_000
 private const val SALT_BYTES = 16
 private const val KEY_BITS = 256
 private const val TOKEN_BYTES = 32
+private const val CODE_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+private const val PASSWORD_GROUPS = 4
+private const val PASSWORD_GROUP_LENGTH = 5
+private const val PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 private val secureRandom = SecureRandom()
 private val encoder = Base64.getUrlEncoder().withoutPadding()
@@ -49,5 +53,25 @@ private fun pbkdf2(
 }
 
 fun newSessionToken(): String = encoder.encodeToString(ByteArray(TOKEN_BYTES).also(secureRandom::nextBytes))
+
+fun randomSecret(bytes: Int = TOKEN_BYTES): String = encoder.encodeToString(ByteArray(bytes).also(secureRandom::nextBytes))
+
+fun randomCode(length: Int): String = (0 until length).map { CODE_ALPHABET[secureRandom.nextInt(CODE_ALPHABET.length)] }.joinToString("")
+
+fun generatePassword(): String {
+    val groups =
+        (0 until PASSWORD_GROUPS).map {
+            (0 until PASSWORD_GROUP_LENGTH).map { PASSWORD_ALPHABET[secureRandom.nextInt(PASSWORD_ALPHABET.length)] }.joinToString("")
+        }
+    val password = groups.joinToString("-")
+    return if (password.any(Char::isUpperCase) &&
+        password.any(Char::isLowerCase) &&
+        password.any(Char::isDigit)
+    ) {
+        password
+    } else {
+        generatePassword()
+    }
+}
 
 fun hashToken(token: String): String = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).toHexString()

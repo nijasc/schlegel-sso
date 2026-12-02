@@ -97,6 +97,8 @@ class WebAuthnPasskeyVerifier : PasskeyVerifier {
             block()
         } catch (e: WebAuthnException) {
             throw DomainException.Forbidden("$message ${e.message.orEmpty()}".trim())
+        } catch (e: RuntimeException) {
+            throw DomainException.Forbidden(message)
         }
 
     private companion object {

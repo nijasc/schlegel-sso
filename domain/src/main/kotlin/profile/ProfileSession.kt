@@ -1,5 +1,6 @@
 package dev.nilsschlegel.sso.domain.profile
 
+import dev.nilsschlegel.sso.domain.ProfileId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -38,12 +39,19 @@ interface SessionRepo {
 
     fun update(session: ProfileSession): ProfileSession
 
+    fun rotate(
+        session: ProfileSession,
+        expectedTokenHash: String,
+    ): Boolean
+
     fun delete(id: Uuid)
+
+    fun deleteByProfile(profileId: ProfileId)
 
     fun deleteExpired(now: Instant)
 }
 
-enum class SignInMethod {
-    PASSWORD,
-    PASSKEY,
-}
+data class SignInMethods(
+    val password: Boolean,
+    val passkey: Boolean,
+)
