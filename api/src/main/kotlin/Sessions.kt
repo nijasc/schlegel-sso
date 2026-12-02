@@ -1,11 +1,11 @@
-package dev.nilsschlegel.sso.api.profile
+package dev.nilsschlegel.sso.api
 
-import dev.nilsschlegel.sso.api.ApiException
 import dev.nilsschlegel.sso.app.profile.EndSession
 import dev.nilsschlegel.sso.app.profile.RefreshSession
 import dev.nilsschlegel.sso.app.profile.RelyingParty
 import dev.nilsschlegel.sso.app.profile.ResolveSession
 import dev.nilsschlegel.sso.app.profile.SignedIn
+import dev.nilsschlegel.sso.domain.Profile
 import dev.nilsschlegel.sso.domain.profile.ProfileSession
 import io.github.nijasc.ktor.svelte.CookieSameSite
 import io.github.nijasc.ktor.svelte.SvelteConfig
@@ -28,9 +28,26 @@ import io.ktor.server.request.header
 import io.ktor.server.request.host
 import io.ktor.server.request.path
 import io.ktor.util.AttributeKey
+import kotlinx.serialization.Serializable
 import kotlin.time.toJavaInstant
+import kotlin.uuid.Uuid
 
 private const val SESSION_COOKIE = "sso_session"
+
+@Serializable
+data class CurrentProfile(
+    val id: Uuid,
+    val name: String,
+    val email: String,
+    val avatarUrl: String?,
+    val admin: Boolean,
+    val setupComplete: Boolean,
+    val hasPassword: Boolean,
+)
+
+fun Profile.avatarUrl(): String? = avatarKey?.let { "/api/profiles/${id.value}/avatar?v=${it.substringAfterLast('/')}" }
+
+fun Profile.toCurrent() = CurrentProfile(id.value, name, email, avatarUrl(), administrator, setupComplete, passwordHash != null)
 
 private class Resolved(
     val signedIn: SignedIn?,
@@ -79,6 +96,14 @@ class ProfileSessions(
 
     fun require(call: ApplicationCall): SignedIn = signedIn(call) ?: throw ApiException(HttpStatusCode.Unauthorized, "Sign in first.")
 
+    fun profile(call: ApplicationCall): Profile = require(call).profile
+
+    fun admin(call: ApplicationCall): Profile {
+        val profile = profile(call)
+        if (!profile.administrator) throw ApiException(HttpStatusCode.Forbidden, "Only administrators can do this.")
+        return profile
+    }
+
     fun start(
         call: ApplicationCall,
         token: String,
@@ -115,7 +140,13 @@ fun Application.refreshProfileSessions(sessions: ProfileSessions) {
 fun SvelteConfig.profileSessions(sessions: ProfileSessions) {
     loginPage = "/"
     currentUser<CurrentProfile>(
-        sessionEnds = { sessions.signedIn(this)?.session?.tokenExpires?.toJavaInstant() },
+        sessionEnds = {
+            sessions
+                .signedIn(this)
+                ?.session
+                ?.tokenExpires
+                ?.toJavaInstant()
+        },
         extendSession = { sessions.refresh(this) },
     ) { sessions.signedIn(this)?.profile?.toCurrent() }
 }

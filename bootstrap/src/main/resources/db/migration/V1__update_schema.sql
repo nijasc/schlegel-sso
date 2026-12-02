@@ -1,6 +1,17 @@
-CREATE TABLE IF NOT EXISTS profiles (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, avatar_url TEXT NULL, email VARCHAR(256) NOT NULL, permissions VARCHAR(32)[] NOT NULL, administrator BOOLEAN DEFAULT FALSE NOT NULL, password_hash TEXT NULL, created_at TIMESTAMP NOT NULL, "updated_At" TIMESTAMP NOT NULL);
+CREATE TABLE IF NOT EXISTS profiles (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, email VARCHAR(256) NOT NULL, avatar_key TEXT NULL, password_hash TEXT NULL, administrator BOOLEAN DEFAULT FALSE NOT NULL, setup_complete BOOLEAN DEFAULT FALSE NOT NULL, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL);
 ALTER TABLE profiles ADD CONSTRAINT profiles_name_unique UNIQUE ("name");
 ALTER TABLE profiles ADD CONSTRAINT profiles_email_unique UNIQUE (email);
+CREATE TABLE IF NOT EXISTS apps (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, client_id VARCHAR(64) NOT NULL, secret_hash VARCHAR(64) NOT NULL, redirect_uris TEXT[] NOT NULL, permissions TEXT[] NOT NULL, created_at TIMESTAMP NOT NULL);
+ALTER TABLE apps ADD CONSTRAINT apps_client_id_unique UNIQUE (client_id);
+CREATE TABLE IF NOT EXISTS access_tokens (token_hash VARCHAR(64) PRIMARY KEY, profile_id uuid NOT NULL, app_id uuid NOT NULL, scopes TEXT[] NOT NULL, expires_at TIMESTAMP NOT NULL, CONSTRAINT fk_access_tokens_profile_id__id FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE ON UPDATE RESTRICT, CONSTRAINT fk_access_tokens_app_id__id FOREIGN KEY (app_id) REFERENCES apps(id) ON DELETE CASCADE ON UPDATE RESTRICT);
+CREATE INDEX access_tokens_expires_at ON access_tokens (expires_at);
+CREATE TABLE IF NOT EXISTS "groups" (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL);
+ALTER TABLE "groups" ADD CONSTRAINT groups_name_unique UNIQUE ("name");
+CREATE TABLE IF NOT EXISTS grants (group_id uuid, app_id uuid, permissions TEXT[] NOT NULL, CONSTRAINT pk_grants PRIMARY KEY (group_id, app_id), CONSTRAINT fk_grants_group_id__id FOREIGN KEY (group_id) REFERENCES "groups"(id) ON DELETE CASCADE ON UPDATE RESTRICT, CONSTRAINT fk_grants_app_id__id FOREIGN KEY (app_id) REFERENCES apps(id) ON DELETE CASCADE ON UPDATE RESTRICT);
+CREATE INDEX grants_app_id ON grants (app_id);
+CREATE TABLE IF NOT EXISTS group_members (group_id uuid, profile_id uuid, CONSTRAINT pk_group_members PRIMARY KEY (group_id, profile_id), CONSTRAINT fk_group_members_group_id__id FOREIGN KEY (group_id) REFERENCES "groups"(id) ON DELETE CASCADE ON UPDATE RESTRICT, CONSTRAINT fk_group_members_profile_id__id FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE ON UPDATE RESTRICT);
+CREATE INDEX group_members_profile_id ON group_members (profile_id);
+CREATE TABLE IF NOT EXISTS signing_keys (key_id VARCHAR(64) PRIMARY KEY, private_key bytea NOT NULL, public_key bytea NOT NULL, created_at TIMESTAMP NOT NULL);
 CREATE TABLE IF NOT EXISTS passkeys (credential_id VARCHAR(1024) PRIMARY KEY, profile_id uuid NOT NULL, credential bytea NOT NULL, sign_count BIGINT DEFAULT 0 NOT NULL, created_at TIMESTAMP NOT NULL, CONSTRAINT fk_passkeys_profile_id__id FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE ON UPDATE RESTRICT);
 CREATE INDEX passkeys_profile_id ON passkeys (profile_id);
 CREATE TABLE IF NOT EXISTS sessions (id uuid PRIMARY KEY, profile_id uuid NOT NULL, token_hash VARCHAR(64) NOT NULL, token_issued_at TIMESTAMP NOT NULL, token_expires_at TIMESTAMP NOT NULL, previous_token_hash VARCHAR(64) NULL, previous_token_expires_at TIMESTAMP NULL, signed_in_until TIMESTAMP NOT NULL, created_at TIMESTAMP NOT NULL, CONSTRAINT fk_sessions_profile_id__id FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE ON UPDATE RESTRICT);
