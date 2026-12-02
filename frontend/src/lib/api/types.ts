@@ -1,4 +1,47 @@
+export interface CurrentProfile {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl?: string | null;
+    admin: boolean;
+}
+
+export const CurrentProfile = {
+    empty: (): CurrentProfile => ({
+        id: '',
+        name: '',
+        email: '',
+        avatarUrl: null,
+        admin: false,
+    }),
+    bounds: {
+        name: { autocomplete: 'name' },
+        email: { autocomplete: 'email', type: 'email' },
+    },
+};
+
 export type JsonElement = Record<string, unknown>;
+
+export const Method = {
+    PASSWORD: 'PASSWORD',
+    PASSKEY: 'PASSKEY',
+} as const;
+
+export type Method = (typeof Method)[keyof typeof Method];
+
+export const MethodLength = { min: 7, max: 8 } as const;
+
+export interface PasskeyAttestationResponse {
+    clientDataJSON: string;
+    attestationObject: string;
+}
+
+export const PasskeyAttestationResponse = {
+    empty: (): PasskeyAttestationResponse => ({
+        clientDataJSON: '',
+        attestationObject: '',
+    }),
+};
 
 export interface PasskeyOptions {
     challenge: string;
@@ -17,6 +60,62 @@ export const PasskeyOptions = {
         allowCredentials: [],
     }),
     bounds: {
+        timeout: { required: true },
+    },
+};
+
+export interface PasskeyRegistered {
+    credentialId: string;
+}
+
+export const PasskeyRegistered = {
+    empty: (): PasskeyRegistered => ({
+        credentialId: '',
+    }),
+};
+
+export interface PasskeyRegistration {
+    id: string;
+    rawId: string;
+    type: string;
+    response: PasskeyAttestationResponse;
+}
+
+export const PasskeyRegistration = {
+    empty: (): PasskeyRegistration => ({
+        id: '',
+        rawId: '',
+        type: '',
+        response: PasskeyAttestationResponse.empty(),
+    }),
+};
+
+export interface PasskeyRegistrationOptions {
+    challenge: string;
+    rpId: string;
+    rpName: string;
+    userId: string;
+    userName: string;
+    userDisplayName: string;
+    algorithms: number[];
+    timeout: number;
+    excludeCredentials: string[];
+}
+
+export const PasskeyRegistrationOptions = {
+    empty: (): PasskeyRegistrationOptions => ({
+        challenge: '',
+        rpId: '',
+        rpName: '',
+        userId: '',
+        userName: '',
+        userDisplayName: '',
+        algorithms: [],
+        timeout: 0,
+        excludeCredentials: [],
+    }),
+    bounds: {
+        userName: { autocomplete: 'username' },
         timeout: { required: true },
     },
 };
@@ -57,14 +156,17 @@ export const PasskeyVerificationResponse = {
     }),
 };
 
-export interface PasskeyVerifyResult {
-    verified: boolean;
+export interface PasswordSignIn {
+    password: string;
 }
 
-export const PasskeyVerifyResult = {
-    empty: (): PasskeyVerifyResult => ({
-        verified: false,
+export const PasswordSignIn = {
+    empty: (): PasswordSignIn => ({
+        password: '',
     }),
+    bounds: {
+        password: { autocomplete: 'current-password', type: 'password' },
+    },
 };
 
 export interface ProfilePreview {
@@ -125,6 +227,18 @@ export const ProfileRequest = {
         return errors;
     },
 };
+
+export interface SignInMethodAnswer {
+    method: Method;
+}
+
+export const SignInMethodAnswer = {
+    empty: (): SignInMethodAnswer => ({
+        method: 'PASSWORD',
+    }),
+};
+
+export type CurrentUser = CurrentProfile;
 
 function addError(errors: Record<string, string[]>, field: string, message: string): void {
     (errors[field] ??= []).push(message);

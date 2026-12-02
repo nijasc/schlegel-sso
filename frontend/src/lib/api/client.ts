@@ -1420,3 +1420,5 @@ export function inlinePageData(pathname: string): Record<string, unknown> | unde
         return undefined;
     }
 }
+
+apiConfig.loginPage = '/';

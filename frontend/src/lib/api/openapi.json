@@ -76,6 +76,33 @@
                 }
             }
         },
+        "/api/profiles/{id}/auth/method": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignInMethodAnswer"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/profiles/{id}/auth/passkey/login/options": {
             "get": {
                 "summary": "",
@@ -131,7 +158,96 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/PasskeyVerifyResult"
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/profiles/{id}/auth/password": {
+            "post": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordSignIn"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/session": {
+            "delete": {
+                "summary": "",
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/session/passkeys": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyRegistration"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyRegistered"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/session/passkeys/options": {
+            "post": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyRegistrationOptions"
                                 }
                             }
                         }
@@ -197,6 +313,65 @@
                     "password": {
                         "type": "string",
                         "format": "strong-password"
+                    }
+                }
+            },
+            "SignInMethodAnswer": {
+                "type": "object",
+                "title": "SignInMethodAnswer",
+                "required": [
+                    "method"
+                ],
+                "properties": {
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "PASSWORD",
+                            "PASSKEY"
+                        ]
+                    }
+                }
+            },
+            "PasswordSignIn": {
+                "type": "object",
+                "title": "PasswordSignIn",
+                "required": [
+                    "password"
+                ],
+                "properties": {
+                    "password": {
+                        "type": "string"
+                    }
+                }
+            },
+            "CurrentProfile": {
+                "type": "object",
+                "title": "CurrentProfile",
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "admin"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "admin": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -297,15 +472,105 @@
                     }
                 }
             },
-            "PasskeyVerifyResult": {
+            "PasskeyRegistrationOptions": {
                 "type": "object",
-                "title": "PasskeyVerifyResult",
+                "title": "PasskeyRegistrationOptions",
                 "required": [
-                    "verified"
+                    "challenge",
+                    "rpId",
+                    "rpName",
+                    "userId",
+                    "userName",
+                    "userDisplayName",
+                    "algorithms",
+                    "timeout",
+                    "excludeCredentials"
                 ],
                 "properties": {
-                    "verified": {
-                        "type": "boolean"
+                    "challenge": {
+                        "type": "string"
+                    },
+                    "rpId": {
+                        "type": "string"
+                    },
+                    "rpName": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "string"
+                    },
+                    "userName": {
+                        "type": "string"
+                    },
+                    "userDisplayName": {
+                        "type": "string"
+                    },
+                    "algorithms": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "timeout": {
+                        "type": "integer"
+                    },
+                    "excludeCredentials": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "PasskeyAttestationResponse": {
+                "type": "object",
+                "title": "PasskeyAttestationResponse",
+                "required": [
+                    "clientDataJSON",
+                    "attestationObject"
+                ],
+                "properties": {
+                    "clientDataJSON": {
+                        "type": "string"
+                    },
+                    "attestationObject": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PasskeyRegistration": {
+                "type": "object",
+                "title": "PasskeyRegistration",
+                "required": [
+                    "id",
+                    "rawId",
+                    "type",
+                    "response"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "rawId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "response": {
+                        "$ref": "#/components/schemas/PasskeyAttestationResponse"
+                    }
+                }
+            },
+            "PasskeyRegistered": {
+                "type": "object",
+                "title": "PasskeyRegistered",
+                "required": [
+                    "credentialId"
+                ],
+                "properties": {
+                    "credentialId": {
+                        "type": "string"
                     }
                 }
             }

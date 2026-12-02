@@ -57,31 +57,42 @@ export function field(node: FieldElement, options: FieldOptions = {}) {
     const message = document.createElement('p');
     message.id = `ktor-svelte-field-${++fieldCount}`;
     message.setAttribute('role', 'alert');
-    const applied = new Set<string>();
+    let applied = new Set<string>();
     const own = new Set(node.getAttributeNames());
 
+    function setAttribute(name: string, value: string) {
+        if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+    }
+
+    function removeAttribute(name: string) {
+        if (node.hasAttribute(name)) node.removeAttribute(name);
+    }
+
     function apply({ bounds = {}, errors = [], errorClass = 'field-error', describedBy }: FieldOptions) {
-        applied.forEach((name) => node.removeAttribute(name));
-        applied.clear();
+        const wanted = new Map<string, string>();
         for (const [name, value] of Object.entries(bounds)) {
             if (value === undefined || value === false) continue;
             if ((name === 'autocomplete' || name === 'type') && own.has(name)) continue;
             if (name === 'type' && !(node instanceof HTMLInputElement)) continue;
-            node.setAttribute(name, value === true ? '' : String(value));
-            applied.add(name);
+            wanted.set(name, value === true ? '' : String(value));
         }
+        applied.forEach((name) => {
+            if (!wanted.has(name)) removeAttribute(name);
+        });
+        wanted.forEach((value, name) => setAttribute(name, value));
+        applied = new Set(wanted.keys());
         const text = errors.join(' ');
         message.className = errorClass;
         message.textContent = text;
         if (text === '') {
-            node.removeAttribute('aria-invalid');
-            if (describedBy) node.setAttribute('aria-describedby', describedBy);
-            else node.removeAttribute('aria-describedby');
+            removeAttribute('aria-invalid');
+            if (describedBy) setAttribute('aria-describedby', describedBy);
+            else removeAttribute('aria-describedby');
             message.remove();
             return;
         }
-        node.setAttribute('aria-invalid', 'true');
-        node.setAttribute('aria-describedby', describedBy ? `${describedBy} ${message.id}` : message.id);
+        setAttribute('aria-invalid', 'true');
+        setAttribute('aria-describedby', describedBy ? `${describedBy} ${message.id}` : message.id);
         if (!message.isConnected) node.after(message);
     }
 
