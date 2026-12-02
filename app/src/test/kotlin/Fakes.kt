@@ -1,6 +1,8 @@
 package dev.nilsschlegel.sso.app
 
 import dev.nilsschlegel.sso.domain.DomainException
+import dev.nilsschlegel.sso.domain.Image
+import dev.nilsschlegel.sso.domain.ImageStore
 import dev.nilsschlegel.sso.domain.Profile
 import dev.nilsschlegel.sso.domain.ProfileId
 import dev.nilsschlegel.sso.domain.ProfileRepo
@@ -16,8 +18,6 @@ import dev.nilsschlegel.sso.domain.access.GroupId
 import dev.nilsschlegel.sso.domain.access.GroupRepo
 import dev.nilsschlegel.sso.domain.access.IdTokenRequest
 import dev.nilsschlegel.sso.domain.access.TokenSigner
-import dev.nilsschlegel.sso.domain.profile.Avatar
-import dev.nilsschlegel.sso.domain.profile.AvatarStore
 import dev.nilsschlegel.sso.domain.profile.Passkey
 import dev.nilsschlegel.sso.domain.profile.PasskeyAssertion
 import dev.nilsschlegel.sso.domain.profile.PasskeyCeremony
@@ -211,24 +211,38 @@ class FakePasskeyVerifier : PasskeyVerifier {
     }
 }
 
-class FakeAvatarStore : AvatarStore {
-    val avatars = linkedMapOf<String, Avatar>()
+class FakeImageStore : ImageStore {
+    val images = linkedMapOf<String, Image>()
     val deleted = mutableListOf<String>()
 
     override fun put(
         key: String,
-        avatar: Avatar,
+        image: Image,
     ) {
-        avatars[key] = avatar
+        images[key] = image
     }
 
-    override fun get(key: String): Avatar? = avatars[key]
+    override fun get(key: String): Image? = images[key]
 
     override fun delete(key: String) {
         deleted += key
-        avatars.remove(key)
+        images.remove(key)
     }
 }
+
+val PNG_BYTES = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13)
+val JPEG_BYTES = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte(), 0, 16)
+val WEBP_BYTES = "RIFF".toByteArray() + byteArrayOf(36, 0, 0, 0) + "WEBPVP8 ".toByteArray()
+
+fun testApp(
+    name: String = "Wiki",
+    clientId: String = "${name.lowercase()}-ab12c",
+    secretHash: String = hashToken("$name-secret"),
+    redirectUris: List<String> = listOf("https://${name.lowercase()}.example.com/callback"),
+    launchUrl: String? = null,
+    imageKey: String? = null,
+    at: Instant = Instant.parse("2025-06-01T00:00:00Z"),
+): App = App(AppId(Uuid.random()), name, clientId, secretHash, redirectUris, launchUrl, imageKey, at)
 
 class FakeGroupRepo : GroupRepo {
     val groups = linkedMapOf<GroupId, Group>()

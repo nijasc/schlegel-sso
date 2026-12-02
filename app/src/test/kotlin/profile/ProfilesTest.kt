@@ -1,6 +1,6 @@
 package dev.nilsschlegel.sso.app.profile
 
-import dev.nilsschlegel.sso.app.FakeAvatarStore
+import dev.nilsschlegel.sso.app.FakeImageStore
 import dev.nilsschlegel.sso.app.FakePasskeyRepo
 import dev.nilsschlegel.sso.app.FakeProfileRepo
 import dev.nilsschlegel.sso.app.KNOWN_PASSWORD
@@ -9,7 +9,7 @@ import dev.nilsschlegel.sso.app.TestClock
 import dev.nilsschlegel.sso.app.testProfile
 import dev.nilsschlegel.sso.app.verifyPassword
 import dev.nilsschlegel.sso.domain.DomainException
-import dev.nilsschlegel.sso.domain.profile.Avatar
+import dev.nilsschlegel.sso.domain.Image
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -27,7 +27,7 @@ class ProfilesTest {
     private val clock = TestClock()
     private val profiles = FakeProfileRepo()
     private val passkeys = FakePasskeyRepo()
-    private val avatars = FakeAvatarStore()
+    private val avatars = FakeImageStore()
     private val createOwner = CreateOwner(profiles, clock)
     private val completeSetup = CompleteSetup(profiles, passkeys, clock)
     private val rename = RenameProfile(profiles, clock)
@@ -173,28 +173,6 @@ class ProfilesTest {
     }
 
     @Test
-    fun `png jpeg and webp avatars are recognised by their magic bytes`() {
-        assertEquals("image/png", SetAvatar.imageType(png))
-        assertEquals("image/jpeg", SetAvatar.imageType(jpeg))
-        assertEquals("image/webp", SetAvatar.imageType(webp))
-    }
-
-    @Test
-    fun `other content is not recognised as an image`() {
-        listOf(
-            ByteArray(0),
-            byteArrayOf(0x89.toByte(), 0x50, 0x4E),
-            "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>".toByteArray(),
-            "<?xml version=\"1.0\"?><svg/>".toByteArray(),
-            "hello world".toByteArray(),
-            "GIF89a......".toByteArray(),
-            "RIFF$\u0000\u0000\u0000WAVEfmt ".toByteArray(),
-            "RIFFWEBP".toByteArray(),
-            byteArrayOf(0xFF.toByte(), 0xD8.toByte()),
-        ).forEach { assertNull(SetAvatar.imageType(it), it.decodeToString()) }
-    }
-
-    @Test
     fun `setting an avatar stores it under a profile key`() {
         val user = profiles.add(testProfile("Alice"))
         clock.advance(1.days)
@@ -233,16 +211,16 @@ class ProfilesTest {
         assertFailsWith<DomainException.Invalid> { setAvatar(user, "<svg></svg>".toByteArray()) }
         assertFailsWith<DomainException.Invalid> { setAvatar(user, "just text".toByteArray()) }
         assertFailsWith<DomainException.Invalid> { setAvatar(user, ByteArray(0)) }
-        assertTrue(avatars.avatars.isEmpty())
+        assertTrue(avatars.images.isEmpty())
         assertNull(profiles.findById(user.id)!!.avatarKey)
     }
 
     @Test
     fun `avatars larger than one megabyte are rejected`() {
         val user = profiles.add(testProfile("Alice"))
-        val tooLarge = png + ByteArray(SetAvatar.MAX_AVATAR_BYTES + 1 - png.size)
+        val tooLarge = png + ByteArray(Image.MAX_BYTES + 1 - png.size)
         assertFailsWith<DomainException.Invalid> { setAvatar(user, tooLarge) }
-        assertTrue(avatars.avatars.isEmpty())
+        assertTrue(avatars.images.isEmpty())
     }
 
     @Test
@@ -261,7 +239,7 @@ class ProfilesTest {
         assertNull(removed.avatarKey)
         assertEquals(clock.now, removed.updatedAt)
         assertEquals(listOf(withAvatar.avatarKey!!), avatars.deleted)
-        assertTrue(avatars.avatars.isEmpty())
+        assertTrue(avatars.images.isEmpty())
         assertNull(profiles.findById(user.id)!!.avatarKey)
     }
 
@@ -293,7 +271,7 @@ class ProfilesTest {
     @Test
     fun `an avatar read returns what the store holds`() {
         val user = profiles.add(testProfile("Alice", avatarKey = "avatars/x/y"))
-        avatars.put("avatars/x/y", Avatar(jpeg, "image/jpeg"))
+        avatars.put("avatars/x/y", Image(jpeg, "image/jpeg"))
         assertEquals("image/jpeg", getAvatar(user.id.value).contentType)
     }
 

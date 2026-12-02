@@ -1,6 +1,6 @@
 package dev.nilsschlegel.sso.app.profile
 
-import dev.nilsschlegel.sso.app.FakeAvatarStore
+import dev.nilsschlegel.sso.app.FakeImageStore
 import dev.nilsschlegel.sso.app.FakePasskeyRepo
 import dev.nilsschlegel.sso.app.FakeProfileRepo
 import dev.nilsschlegel.sso.app.FakeSessionRepo
@@ -9,7 +9,7 @@ import dev.nilsschlegel.sso.app.TestClock
 import dev.nilsschlegel.sso.app.testProfile
 import dev.nilsschlegel.sso.app.verifyPassword
 import dev.nilsschlegel.sso.domain.DomainException
-import dev.nilsschlegel.sso.domain.profile.Avatar
+import dev.nilsschlegel.sso.domain.Image
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -25,7 +25,7 @@ class UsersTest {
     private val profiles = FakeProfileRepo()
     private val passkeys = FakePasskeyRepo()
     private val sessions = FakeSessionRepo()
-    private val avatars = FakeAvatarStore()
+    private val avatars = FakeImageStore()
     private val listUsers = ListUsers(profiles, passkeys)
     private val createUser = CreateUser(profiles, clock)
     private val updateUser = UpdateUser(profiles, passkeys, clock)
@@ -205,12 +205,12 @@ class UsersTest {
 
     @Test
     fun `deleting a user removes the profile and the avatar`() {
-        avatars.put("avatars/alice/1", Avatar(byteArrayOf(1), "image/png"))
+        avatars.put("avatars/alice/1", Image(byteArrayOf(1), "image/png"))
         val withAvatar = profiles.update(user.copy(avatarKey = "avatars/alice/1"))
         deleteUser(admin, withAvatar.id.value)
         assertNull(profiles.findById(user.id))
         assertEquals(listOf("avatars/alice/1"), avatars.deleted)
-        assertTrue(avatars.avatars.isEmpty())
+        assertTrue(avatars.images.isEmpty())
     }
 
     @Test

@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -71,25 +72,53 @@ class AppTest {
     }
 
     @Test
-    fun `permissions are trimmed lower cased and deduplicated`() {
-        assertEquals(
-            listOf("read", "write", "admin:all", "a.b_c-d"),
-            App.validPermissions(listOf(" Read ", "write", "READ", "", "admin:all", "a.b_c-d")),
-        )
-        assertEquals(emptyList(), App.validPermissions(emptyList()))
+    fun `a missing or blank launch url means none`() {
+        assertNull(App.validLaunchUrl(null))
+        assertNull(App.validLaunchUrl(""))
+        assertNull(App.validLaunchUrl("   "))
     }
 
     @Test
-    fun `permissions must use the allowed characters`() {
-        listOf("has space", "-leading", ".dot", "_under", "ümlaut", "semi;colon", "slash/x").forEach {
-            assertFailsWith<DomainException.Invalid>(it) { App.validPermissions(listOf(it)) }
+    fun `launch urls are trimmed`() {
+        assertEquals("https://wiki.example.com/", App.validLaunchUrl("  https://wiki.example.com/ "))
+    }
+
+    @Test
+    fun `launch urls use https or http for localhost`() {
+        assertEquals("https://wiki.example.com:8443/home?x=1", App.validLaunchUrl("https://wiki.example.com:8443/home?x=1"))
+        assertEquals("http://localhost:3000", App.validLaunchUrl("http://localhost:3000"))
+        assertEquals("http://127.0.0.1/app", App.validLaunchUrl("http://127.0.0.1/app"))
+        assertFailsWith<DomainException.Invalid> { App.validLaunchUrl("http://wiki.example.com") }
+        assertFailsWith<DomainException.Invalid> { App.validLaunchUrl("http://localhost.example.com") }
+    }
+
+    @Test
+    fun `launch urls may carry a fragment`() {
+        assertEquals("https://wiki.example.com/#/dashboard", App.validLaunchUrl("https://wiki.example.com/#/dashboard"))
+        assertEquals("https://wiki.example.com/#", App.validLaunchUrl("https://wiki.example.com/#"))
+    }
+
+    @Test
+    fun `launch urls need a known scheme and a host`() {
+        listOf(
+            "wiki.example.com",
+            "/home",
+            "ftp://wiki.example.com",
+            "javascript:alert(1)",
+            "data:text/html,hi",
+            "https:///home",
+            "https://wiki example.com",
+            "file:///etc/passwd",
+        ).forEach {
+            assertFailsWith<DomainException.Invalid>(it) { App.validLaunchUrl(it) }
         }
     }
 
     @Test
-    fun `permissions are at most sixty four characters`() {
-        assertEquals(listOf("p".repeat(64)), App.validPermissions(listOf("p".repeat(64))))
-        assertFailsWith<DomainException.Invalid> { App.validPermissions(listOf("p".repeat(65))) }
+    fun `app permissions use their lower case name as claim`() {
+        assertEquals("user", AppPermission.USER.claim)
+        assertEquals("admin", AppPermission.ADMIN.claim)
+        assertEquals(setOf(AppPermission.USER, AppPermission.ADMIN), AppPermission.entries.toSet())
     }
 
     @Test
@@ -109,7 +138,8 @@ class AppTest {
                 clientId = "wiki-abc",
                 secretHash = "deadbeefsecret",
                 redirectUris = listOf("https://wiki.example.com/cb"),
-                permissions = emptyList(),
+                launchUrl = null,
+                imageKey = null,
                 createdAt = Instant.fromEpochSeconds(0),
             )
         assertEquals("App(wiki-abc)", app.toString())

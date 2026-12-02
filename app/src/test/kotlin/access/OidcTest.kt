@@ -13,6 +13,7 @@ import dev.nilsschlegel.sso.domain.Profile
 import dev.nilsschlegel.sso.domain.access.AccessToken
 import dev.nilsschlegel.sso.domain.access.App
 import dev.nilsschlegel.sso.domain.access.AppId
+import dev.nilsschlegel.sso.domain.access.AppPermission
 import dev.nilsschlegel.sso.domain.access.Grant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +55,8 @@ class OidcTest {
                 clientId = "wiki-ab12c",
                 secretHash = hashToken(secret),
                 redirectUris = listOf(redirect, "http://localhost:3000/cb"),
-                permissions = listOf("read", "write", "admin"),
+                launchUrl = "https://wiki.example.com/",
+                imageKey = null,
                 createdAt = clock.now,
             ),
         )
@@ -66,7 +68,8 @@ class OidcTest {
                 clientId = "blog-xy9zz",
                 secretHash = hashToken("blog-secret"),
                 redirectUris = listOf("https://blog.example.com/cb"),
-                permissions = listOf("post"),
+                launchUrl = null,
+                imageKey = null,
                 createdAt = clock.now,
             ),
         )
@@ -77,9 +80,9 @@ class OidcTest {
     private val outsiders = groups.add("Outsiders", bob.id)
 
     init {
-        grants.set(Grant(staff.id, wiki.id, setOf("read")))
-        grants.set(Grant(editors.id, wiki.id, setOf("write", "retired")))
-        grants.set(Grant(outsiders.id, blog.id, setOf("post")))
+        grants.set(Grant(staff.id, wiki.id, setOf(AppPermission.USER)))
+        grants.set(Grant(editors.id, wiki.id, setOf(AppPermission.ADMIN)))
+        grants.set(Grant(outsiders.id, blog.id, setOf(AppPermission.USER)))
     }
 
     private fun request(
@@ -211,7 +214,7 @@ class OidcTest {
         assertEquals("alice@example.com", signed.claims.email)
         assertEquals("$issuer/api/profiles/${alice.id.value}/avatar?v=AbCdEf", signed.claims.picture)
         assertEquals(listOf("Editors", "Staff"), signed.claims.groups)
-        assertEquals(listOf("read", "write"), signed.claims.roles)
+        assertEquals(listOf("admin", "user"), signed.claims.roles)
     }
 
     @Test
@@ -241,7 +244,7 @@ class OidcTest {
                 .claims.picture,
         )
         assertEquals(
-            listOf("read"),
+            listOf("user"),
             signer.requests
                 .single()
                 .claims.roles,
@@ -249,15 +252,52 @@ class OidcTest {
     }
 
     @Test
-    fun `roles are the sorted union of group permissions limited to the app`() {
-        val admins = groups.add("Admins", alice.id)
-        grants.set(Grant(admins.id, wiki.id, setOf("admin", "read")))
-        grants.set(Grant(outsiders.id, wiki.id, setOf("write")))
-        val profile = profiles.findById(alice.id)!!
-        assertEquals(setOf("admin", "read", "write"), claims.accessOf(profile, wiki))
-        redeem(code())
+    fun `roles are the union of group permissions limited to the app`() {
+        val carol = profiles.add(testProfile("Carol"))
+        val admins = groups.add("Admins", carol.id)
+        groups.save(staff.copy(members = staff.members + carol.id))
+        grants.set(Grant(admins.id, wiki.id, setOf(AppPermission.ADMIN, AppPermission.USER)))
+        grants.set(Grant(outsiders.id, blog.id, setOf(AppPermission.ADMIN)))
+        assertEquals(setOf(AppPermission.USER, AppPermission.ADMIN), claims.accessOf(carol, wiki))
+        assertNull(claims.accessOf(carol, blog))
+        redeem(code(profile = carol))
         assertEquals(
-            listOf("admin", "read", "write"),
+            listOf("admin", "user"),
+            signer.requests
+                .single()
+                .claims.roles,
+        )
+    }
+
+    @Test
+    fun `claims list the roles as claim names`() {
+        assertEquals(listOf("admin", "user"), claims.claims(alice, wiki, setOf("openid"), issuer).roles)
+        assertEquals(listOf("user"), claims.claims(bob, blog, setOf("openid"), issuer).roles)
+        assertEquals(emptyList(), claims.claims(bob, wiki, setOf("openid"), issuer).roles)
+    }
+
+    @Test
+    fun `an admin only grant gives only the admin role`() {
+        val carol = profiles.add(testProfile("Carol"))
+        groups.save(editors.copy(members = editors.members + carol.id))
+        assertEquals(setOf(AppPermission.ADMIN), claims.accessOf(carol, wiki))
+        redeem(code(profile = carol))
+        assertEquals(
+            listOf("admin"),
+            signer.requests
+                .single()
+                .claims.roles,
+        )
+    }
+
+    @Test
+    fun `a grant without permissions gives access but no roles`() {
+        val noRoles = groups.add("NoRoles", bob.id)
+        grants.set(Grant(noRoles.id, wiki.id, emptySet()))
+        assertEquals(emptySet(), claims.accessOf(bob, wiki))
+        redeem(code(profile = bob))
+        assertEquals(
+            emptyList(),
             signer.requests
                 .single()
                 .claims.roles,
@@ -267,7 +307,7 @@ class OidcTest {
     @Test
     fun `access is null without any grant for the app`() {
         assertNull(claims.accessOf(bob, wiki))
-        assertEquals(setOf("post"), claims.accessOf(bob, blog))
+        assertEquals(setOf(AppPermission.USER), claims.accessOf(bob, blog))
     }
 
     @Test
@@ -388,7 +428,7 @@ class OidcTest {
         val info = userInfo(tokenSet.accessToken, issuer)
         assertEquals(alice.id.value.toString(), info.subject)
         assertNull(info.email)
-        assertEquals(listOf("read", "write"), info.roles)
+        assertEquals(listOf("admin", "user"), info.roles)
         assertEquals(listOf("Editors", "Staff"), info.groups)
     }
 
@@ -432,7 +472,11 @@ class OidcTest {
     @Test
     fun `user info reflects role changes immediately`() {
         val tokenSet = redeem(code())
-        grants.set(Grant(staff.id, wiki.id, setOf("read", "admin")))
-        assertEquals(listOf("admin", "read", "write"), userInfo(tokenSet.accessToken, issuer).roles)
+        grants.set(Grant(editors.id, wiki.id, emptySet()))
+        assertEquals(listOf("user"), userInfo(tokenSet.accessToken, issuer).roles)
+        grants.set(Grant(staff.id, wiki.id, setOf(AppPermission.ADMIN)))
+        assertEquals(listOf("admin"), userInfo(tokenSet.accessToken, issuer).roles)
+        grants.set(Grant(staff.id, wiki.id, setOf(AppPermission.ADMIN, AppPermission.USER)))
+        assertEquals(listOf("admin", "user"), userInfo(tokenSet.accessToken, issuer).roles)
     }
 }
