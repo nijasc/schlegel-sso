@@ -11,5 +11,6 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.postgresql)
     implementation(libs.flyway.core)
+    implementation(libs.webauthn4j.core)
     runtimeOnly(libs.flyway.postgresql)
 }
