@@ -15,5 +15,15 @@ services:
       timeout: 5s
       retries: 15
 
+  storage:
+    image: rustfs/rustfs:1.0.6
+    env_file: bootstrap/.env
+    entrypoint: ["sh", "-c", "RUSTFS_ACCESS_KEY=$$S3_ACCESS_KEY_ID RUSTFS_SECRET_KEY=$$S3_SECRET_ACCESS_KEY exec /etc/rustfs/entrypoint.sh rustfs"]
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+    volumes:
+      - storage:/data
+
 volumes:
   db:
+  storage:
