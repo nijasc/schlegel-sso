@@ -1,1 +1,0 @@
-<span>Coming soon...</span>

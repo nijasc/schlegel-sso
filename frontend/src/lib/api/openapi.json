@@ -5,14 +5,14 @@
         "version": "1.0"
     },
     "paths": {
-        "/api/profiles": {
+        "/api/admin/apps": {
             "post": {
                 "summary": "",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ProfileRequest"
+                                "$ref": "#/components/schemas/AppRequest"
                             }
                         }
                     }
@@ -23,7 +23,639 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ProfilePreview"
+                                    "$ref": "#/components/schemas/AppSecretAnswer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AppDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/apps/oidc": {
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OidcInfo"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/apps/{id}": {
+            "put": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/admin/apps/{id}/secret": {
+            "post": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppSecretAnswer"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/groups": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GroupRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GroupDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/groups/{id}": {
+            "put": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GroupRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/admin/groups/{id}/grants": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GrantDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/groups/{id}/grants/{appId}": {
+            "put": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "appId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GrantRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/admin/users": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedPasswordAnswer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserSummary"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}": {
+            "put": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}/reset": {
+            "post": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuedPasswordAnswer"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/avatar": {
+            "put": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AvatarUpload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/name": {
+            "put": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NameChange"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/passkeys": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyRegistration"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyInfo"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PasskeyInfo"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/passkeys/options": {
+            "post": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasskeyRegistrationOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/passkeys/{credentialId}": {
+            "delete": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "credentialId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/me/password": {
+            "put": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordChange"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/setup": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NameChange"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/profiles": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OwnerRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentProfile"
                                 }
                             }
                         }
@@ -95,7 +727,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SignInMethodAnswer"
+                                    "$ref": "#/components/schemas/SignInMethodsAnswer"
                                 }
                             }
                         }
@@ -202,55 +834,47 @@
                 }
             }
         },
+        "/api/profiles/{id}/avatar": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "headers": {
+                            "X-Content-Type-Options": {
+                                "content": {
+                                    "text/plain": {}
+                                }
+                            },
+                            "Content-Security-Policy": {
+                                "content": {
+                                    "text/plain": {}
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {}
+                        }
+                    }
+                }
+            }
+        },
         "/api/session": {
             "delete": {
                 "summary": "",
                 "responses": {
                     "204": {
                         "description": ""
-                    }
-                }
-            }
-        },
-        "/api/session/passkeys": {
-            "post": {
-                "summary": "",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PasskeyRegistration"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PasskeyRegistered"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/session/passkeys/options": {
-            "post": {
-                "summary": "",
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PasskeyRegistrationOptions"
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -285,9 +909,9 @@
                     }
                 }
             },
-            "ProfileRequest": {
+            "OwnerRequest": {
                 "type": "object",
-                "title": "ProfileRequest",
+                "title": "OwnerRequest",
                 "required": [
                     "name",
                     "email",
@@ -303,44 +927,9 @@
                         "type": "string",
                         "format": "email"
                     },
-                    "avatarUrl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uri"
-                    },
                     "password": {
                         "type": "string",
                         "format": "strong-password"
-                    }
-                }
-            },
-            "SignInMethodAnswer": {
-                "type": "object",
-                "title": "SignInMethodAnswer",
-                "required": [
-                    "method"
-                ],
-                "properties": {
-                    "method": {
-                        "type": "string",
-                        "enum": [
-                            "PASSWORD",
-                            "PASSKEY"
-                        ]
-                    }
-                }
-            },
-            "PasswordSignIn": {
-                "type": "object",
-                "title": "PasswordSignIn",
-                "required": [
-                    "password"
-                ],
-                "properties": {
-                    "password": {
-                        "type": "string"
                     }
                 }
             },
@@ -351,7 +940,9 @@
                     "id",
                     "name",
                     "email",
-                    "admin"
+                    "admin",
+                    "setupComplete",
+                    "hasPassword"
                 ],
                 "properties": {
                     "id": {
@@ -372,6 +963,40 @@
                     },
                     "admin": {
                         "type": "boolean"
+                    },
+                    "setupComplete": {
+                        "type": "boolean"
+                    },
+                    "hasPassword": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "SignInMethodsAnswer": {
+                "type": "object",
+                "title": "SignInMethodsAnswer",
+                "required": [
+                    "password",
+                    "passkey"
+                ],
+                "properties": {
+                    "password": {
+                        "type": "boolean"
+                    },
+                    "passkey": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "PasswordSignIn": {
+                "type": "object",
+                "title": "PasswordSignIn",
+                "required": [
+                    "password"
+                ],
+                "properties": {
+                    "password": {
+                        "type": "string"
                     }
                 }
             },
@@ -472,6 +1097,66 @@
                     }
                 }
             },
+            "NameChange": {
+                "type": "object",
+                "title": "NameChange",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 3
+                    }
+                }
+            },
+            "PasswordChange": {
+                "type": "object",
+                "title": "PasswordChange",
+                "required": [
+                    "currentPassword",
+                    "newPassword"
+                ],
+                "properties": {
+                    "currentPassword": {
+                        "type": "string"
+                    },
+                    "newPassword": {
+                        "type": "string",
+                        "format": "strong-password"
+                    }
+                }
+            },
+            "AvatarUpload": {
+                "type": "object",
+                "title": "AvatarUpload",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PasskeyInfo": {
+                "type": "object",
+                "title": "PasskeyInfo",
+                "required": [
+                    "credentialId",
+                    "createdAt"
+                ],
+                "properties": {
+                    "credentialId": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "PasskeyRegistrationOptions": {
                 "type": "object",
                 "title": "PasskeyRegistrationOptions",
@@ -562,14 +1247,263 @@
                     }
                 }
             },
-            "PasskeyRegistered": {
+            "UserSummary": {
                 "type": "object",
-                "title": "PasskeyRegistered",
+                "title": "UserSummary",
                 "required": [
-                    "credentialId"
+                    "id",
+                    "name",
+                    "email",
+                    "admin",
+                    "setupComplete",
+                    "passkeys"
                 ],
                 "properties": {
-                    "credentialId": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    },
+                    "setupComplete": {
+                        "type": "boolean"
+                    },
+                    "passkeys": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "UserRequest": {
+                "type": "object",
+                "title": "UserRequest",
+                "required": [
+                    "name",
+                    "email",
+                    "admin"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 3
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "IssuedPasswordAnswer": {
+                "type": "object",
+                "title": "IssuedPasswordAnswer",
+                "required": [
+                    "user",
+                    "password"
+                ],
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/UserSummary"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                }
+            },
+            "GroupDto": {
+                "type": "object",
+                "title": "GroupDto",
+                "required": [
+                    "id",
+                    "name",
+                    "members"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                }
+            },
+            "GroupRequest": {
+                "type": "object",
+                "title": "GroupRequest",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 1
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                }
+            },
+            "GrantDto": {
+                "type": "object",
+                "title": "GrantDto",
+                "required": [
+                    "appId",
+                    "permissions"
+                ],
+                "properties": {
+                    "appId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "GrantRequest": {
+                "type": "object",
+                "title": "GrantRequest",
+                "required": [
+                    "access"
+                ],
+                "properties": {
+                    "access": {
+                        "type": "boolean"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "AppDto": {
+                "type": "object",
+                "title": "AppDto",
+                "required": [
+                    "id",
+                    "name",
+                    "clientId",
+                    "redirectUris",
+                    "permissions",
+                    "createdAt"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "clientId": {
+                        "type": "string"
+                    },
+                    "redirectUris": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "OidcInfo": {
+                "type": "object",
+                "title": "OidcInfo",
+                "required": [
+                    "issuer",
+                    "discoveryUrl"
+                ],
+                "properties": {
+                    "issuer": {
+                        "type": "string"
+                    },
+                    "discoveryUrl": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AppRequest": {
+                "type": "object",
+                "title": "AppRequest",
+                "required": [
+                    "name",
+                    "redirectUris"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 1
+                    },
+                    "redirectUris": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "AppSecretAnswer": {
+                "type": "object",
+                "title": "AppSecretAnswer",
+                "required": [
+                    "app",
+                    "clientSecret"
+                ],
+                "properties": {
+                    "app": {
+                        "$ref": "#/components/schemas/AppDto"
+                    },
+                    "clientSecret": {
                         "type": "string"
                     }
                 }

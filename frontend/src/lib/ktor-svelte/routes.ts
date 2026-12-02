@@ -5,9 +5,13 @@ import type { RouteId, RouteParams } from '$app/types';
 
 export const routeIds = {
     home: '/',
+    admin: '/admin',
+    adminApps: '/admin/apps',
+    adminGroups: '/admin/groups',
+    denied: '/denied',
     profile: '/profile',
-    profileId: '/profile/[id]',
-    profileCreate: '/profile/create'
+    setup: '/setup',
+    welcome: '/welcome'
 } as const;
 
 export type RouteName = keyof typeof routeIds;
@@ -134,7 +138,11 @@ function link<T extends RouteId, Q = never>(id: T, withParams = false): RouteLin
 
 export const routes = {
     home: link<typeof routeIds.home, QueryOf<(typeof import('../../routes/+page'))['_query']>>(routeIds.home),
+    admin: link(routeIds.admin),
+    adminApps: link(routeIds.adminApps),
+    adminGroups: link(routeIds.adminGroups),
+    denied: link(routeIds.denied),
     profile: link(routeIds.profile),
-    profileId: link(routeIds.profileId, true),
-    profileCreate: link<typeof routeIds.profileCreate, QueryOf<(typeof import('../../routes/profile/create/+page'))['_query']>>(routeIds.profileCreate)
+    setup: link(routeIds.setup),
+    welcome: link(routeIds.welcome)
 };

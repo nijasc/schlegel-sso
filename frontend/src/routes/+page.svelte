@@ -1,15 +1,17 @@
 <script lang="ts">
-    import type {PageProps} from './$types';
+    import type { PageProps } from './$types';
     import SelectProfile from '#lib/components/home/SelectProfile.svelte';
     import ProfileSignIn from '#lib/components/home/ProfileSignIn.svelte';
 
     let { data }: PageProps = $props();
 </script>
 
-<main class="flex justify-center space-y-4 flex-col items-center w-screen min-h-screen select-none">
+<main class="flex min-h-screen w-screen select-none flex-col items-center justify-center space-y-4">
     {#if !data.profile}
-        <SelectProfile profiles={data.profiles} callback={data.callback} />
+        <SelectProfile profiles={data.profiles} next={data.next} />
     {:else}
-        <ProfileSignIn profile={data.profile} callback={data.callback} />
+        {#key data.profile.id}
+            <ProfileSignIn profile={data.profile} next={data.next} />
+        {/key}
     {/if}
 </main>

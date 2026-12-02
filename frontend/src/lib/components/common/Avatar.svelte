@@ -1,51 +1,46 @@
 <script lang="ts">
     import Icon from '#icon';
-    import type { ProfilePreview } from '#api';
-    import { icons } from '#lib/ktor-svelte/icons.ts';
 
     type Size = 'small' | 'medium' | 'large';
 
     interface Props {
         url?: string | null;
         name?: string | null;
-        profile?: ProfilePreview | null;
+        admin?: boolean;
         size?: Size;
+        morph?: string | null;
     }
 
     const sizeClasses: Record<Size, string> = {
         small: 'size-8 md:size-10',
         medium: 'size-16 md:size-32',
-        large: 'size-24 md:size-40',
+        large: 'size-24 md:size-40'
     };
 
-    let { url, name, profile, size = 'medium' }: Props = $props();
+    const iconSizes: Record<Size, number> = { small: 16, medium: 24, large: 32 };
 
-    const crown = icons.Crown!!;
+    let { url, name, admin = false, size = 'medium', morph = null }: Props = $props();
 
-    let avatarUrl = $derived(url?.trim() || profile?.avatarUrl?.trim());
-    let avatarLabel = $derived(name?.trim() || profile?.name?.trim() || 'User avatar');
+    let avatarUrl = $derived(url?.trim());
+    let avatarLabel = $derived(name?.trim() || 'User avatar');
 </script>
 
-<div class="relative size-fit">
+<div class="relative size-fit" style:view-transition-name={morph ? `avatar-${morph}` : null}>
     {#if avatarUrl}
-        <img
-            class="avatar {sizeClasses[size]} object-cover"
-            src={avatarUrl}
-            alt={avatarLabel}
-        />
+        <img class="avatar {sizeClasses[size]} object-cover" src={avatarUrl} alt={avatarLabel} />
     {:else}
         <div class="avatar {sizeClasses[size]}" role="img" aria-label={avatarLabel}>
             <span aria-hidden="true">
-                <Icon name="User" size={24} />
+                <Icon name="User" size={iconSizes[size]} />
             </span>
         </div>
     {/if}
 
-    {#if profile?.admin && crown}
+    {#if admin}
         <span class="absolute -right-2 -top-2 rotate-25 text-yellow-400">
             <span class="sr-only">Administrator</span>
             <span aria-hidden="true">
-                <Icon name={crown.name} />
+                <Icon name="Crown" />
             </span>
         </span>
     {/if}

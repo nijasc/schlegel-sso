@@ -1,34 +1,27 @@
 import type { PageLoad } from './$types';
 import { apiWith, type ProfilePreview } from '#api';
-import {defineQuery, readQuery, routes} from '#routes';
-import {goto} from "$app/navigation";
+import { defineQuery, readQuery, routes } from '#routes';
+import { redirect } from '@sveltejs/kit';
 
 export const prerender = false;
 
 export const _query = defineQuery({
     profile: 'string',
-    callback: 'string'
+    next: 'string'
 });
 
 export const load: PageLoad = async (event) => {
     const profileApi = apiWith(event).profiles;
     const profiles = await profileApi.list();
 
-    if (profiles.length == 0) {
-        await goto(routes.profileCreate({query: {first: true}}))
-        return
-    }
+    if (profiles.length == 0) redirect(307, routes.welcome());
 
     const query = readQuery(event.url, _query);
-    let profile: ProfilePreview | null = null;
-
-    if (query.profile) {
-        profile = await profileApi.get(query.profile);
-    }
+    const profile: ProfilePreview | null = profiles.find((it) => it.id === query.profile) ?? null;
 
     return {
         profiles,
         profile,
-        callback: query.callback
+        next: query.next ?? null
     };
 };

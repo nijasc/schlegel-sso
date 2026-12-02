@@ -48,9 +48,13 @@ In Kotlin, redirects use the generated `FrontendRoutes` object. After adding, mo
 | Name | Page |
 |---|---|
 | `routes.home` | `/` |
+| `routes.admin` | `/admin` |
+| `routes.adminApps` | `/admin/apps` |
+| `routes.adminGroups` | `/admin/groups` |
+| `routes.denied` | `/denied` |
 | `routes.profile` | `/profile` |
-| `routes.profileId` | `/profile/[id]` |
-| `routes.profileCreate` | `/profile/create` |
+| `routes.setup` | `/setup` |
+| `routes.welcome` | `/welcome` |
 
 ## Libraries that are set up
 
