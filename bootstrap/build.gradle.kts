@@ -33,7 +33,7 @@ tasks.named<JavaExec>("run") {
 
 svelte {
     frontendDir = layout.projectDirectory.dir("../frontend")
-    agentsGuide = false
+    agentsGuide = true
     packageManager = PackageManager.Bun
     bunVersion = "1.4.5"
     dev {

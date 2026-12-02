@@ -13,3 +13,5 @@ bootstrap/.env
 !.env.example
 *.log
 .DS_Store
+
+bootstrap/frontend/
