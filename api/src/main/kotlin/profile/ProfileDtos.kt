@@ -52,11 +52,6 @@ data class PasswordChange(
 )
 
 @Serializable
-data class AvatarUpload(
-    val data: String,
-)
-
-@Serializable
 data class PasskeyInfo(
     val credentialId: String,
     val createdAt: Instant,

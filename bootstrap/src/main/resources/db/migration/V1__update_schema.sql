@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS profiles (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, email VARCHAR(256) NOT NULL, avatar_key TEXT NULL, password_hash TEXT NULL, administrator BOOLEAN DEFAULT FALSE NOT NULL, setup_complete BOOLEAN DEFAULT FALSE NOT NULL, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL);
 ALTER TABLE profiles ADD CONSTRAINT profiles_name_unique UNIQUE ("name");
 ALTER TABLE profiles ADD CONSTRAINT profiles_email_unique UNIQUE (email);
-CREATE TABLE IF NOT EXISTS apps (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, client_id VARCHAR(64) NOT NULL, secret_hash VARCHAR(64) NOT NULL, redirect_uris TEXT[] NOT NULL, permissions TEXT[] NOT NULL, created_at TIMESTAMP NOT NULL);
+CREATE TABLE IF NOT EXISTS apps (id uuid PRIMARY KEY, "name" VARCHAR(64) NOT NULL, client_id VARCHAR(64) NOT NULL, secret_hash VARCHAR(64) NOT NULL, redirect_uris TEXT[] NOT NULL, launch_url TEXT NULL, image_key TEXT NULL, created_at TIMESTAMP NOT NULL);
 ALTER TABLE apps ADD CONSTRAINT apps_client_id_unique UNIQUE (client_id);
 CREATE TABLE IF NOT EXISTS access_tokens (token_hash VARCHAR(64) PRIMARY KEY, profile_id uuid NOT NULL, app_id uuid NOT NULL, scopes TEXT[] NOT NULL, expires_at TIMESTAMP NOT NULL, CONSTRAINT fk_access_tokens_profile_id__id FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE ON UPDATE RESTRICT, CONSTRAINT fk_access_tokens_app_id__id FOREIGN KEY (app_id) REFERENCES apps(id) ON DELETE CASCADE ON UPDATE RESTRICT);
 CREATE INDEX access_tokens_expires_at ON access_tokens (expires_at);

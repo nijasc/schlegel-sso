@@ -9,6 +9,7 @@ import dev.nilsschlegel.sso.domain.access.AccessToken
 import dev.nilsschlegel.sso.domain.access.AccessTokenRepo
 import dev.nilsschlegel.sso.domain.access.App
 import dev.nilsschlegel.sso.domain.access.AppId
+import dev.nilsschlegel.sso.domain.access.AppPermission
 import dev.nilsschlegel.sso.domain.access.AppRepo
 import dev.nilsschlegel.sso.domain.access.GrantRepo
 import dev.nilsschlegel.sso.domain.access.GroupRepo
@@ -132,11 +133,11 @@ class ClaimsBuilder(
     fun accessOf(
         profile: Profile,
         app: App,
-    ): Set<String>? {
+    ): Set<AppPermission>? {
         val groupIds = groupRepo.groupsOf(profile.id).map { it.id }.toSet()
         val grants = grantRepo.findByApp(app.id).filter { it.groupId in groupIds }
         if (grants.isEmpty()) return null
-        return grants.flatMap { it.permissions }.filter { it in app.permissions }.toSortedSet()
+        return grants.flatMap { it.permissions }.toSortedSet()
     }
 
     fun claims(
@@ -155,7 +156,7 @@ class ClaimsBuilder(
                     .groupsOf(profile.id)
                     .map { it.name }
                     .sorted(),
-            roles = accessOf(profile, app)?.toList() ?: emptyList(),
+            roles = accessOf(profile, app)?.map { it.claim }?.sorted() ?: emptyList(),
         )
 }
 

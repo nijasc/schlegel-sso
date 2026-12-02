@@ -5,6 +5,7 @@ import dev.nilsschlegel.sso.domain.access.AccessToken
 import dev.nilsschlegel.sso.domain.access.AccessTokenRepo
 import dev.nilsschlegel.sso.domain.access.App
 import dev.nilsschlegel.sso.domain.access.AppId
+import dev.nilsschlegel.sso.domain.access.AppPermission
 import dev.nilsschlegel.sso.domain.access.AppRepo
 import dev.nilsschlegel.sso.domain.access.Grant
 import dev.nilsschlegel.sso.domain.access.GrantRepo
@@ -50,7 +51,8 @@ object Apps : Table("apps") {
     val clientId = varchar("client_id", 64).uniqueIndex()
     val secretHash = varchar("secret_hash", 64)
     val redirectUris = array("redirect_uris", TextColumnType())
-    val permissions = array("permissions", TextColumnType())
+    val launchUrl = text("launch_url").nullable()
+    val imageKey = text("image_key").nullable()
     val createdAt = timestamp("created_at")
 
     override val primaryKey: PrimaryKey = PrimaryKey(id)
@@ -150,7 +152,8 @@ class AppRepoImpl : AppRepo {
                 it[clientId] = app.clientId
                 it[secretHash] = app.secretHash
                 it[redirectUris] = app.redirectUris
-                it[permissions] = app.permissions
+                it[launchUrl] = app.launchUrl
+                it[imageKey] = app.imageKey
                 it[createdAt] = app.createdAt
             }
             app
@@ -167,7 +170,8 @@ class AppRepoImpl : AppRepo {
             clientId = this[Apps.clientId],
             secretHash = this[Apps.secretHash],
             redirectUris = this[Apps.redirectUris],
-            permissions = this[Apps.permissions],
+            launchUrl = this[Apps.launchUrl],
+            imageKey = this[Apps.imageKey],
             createdAt = this[Apps.createdAt],
         )
 }
@@ -186,7 +190,7 @@ class GrantRepoImpl : GrantRepo {
             Grants.upsert {
                 it[groupId] = grant.groupId.value
                 it[appId] = grant.appId.value
-                it[permissions] = grant.permissions.sorted()
+                it[permissions] = grant.permissions.map { permission -> permission.name }.sorted()
             }
         }
     }
@@ -199,7 +203,11 @@ class GrantRepoImpl : GrantRepo {
     }
 
     private fun ResultRow.toGrant(): Grant =
-        Grant(GroupId(this[Grants.groupId]), AppId(this[Grants.appId]), this[Grants.permissions].toSet())
+        Grant(
+            GroupId(this[Grants.groupId]),
+            AppId(this[Grants.appId]),
+            this[Grants.permissions].mapNotNull { name -> AppPermission.entries.firstOrNull { it.name == name } }.toSet(),
+        )
 }
 
 class AccessTokenRepoImpl : AccessTokenRepo {

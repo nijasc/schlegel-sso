@@ -1,8 +1,11 @@
 package dev.nilsschlegel.sso.api.profile
 
 import dev.nilsschlegel.sso.api.ApiException
+import dev.nilsschlegel.sso.api.ImageUpload
 import dev.nilsschlegel.sso.api.ProfileSessions
 import dev.nilsschlegel.sso.api.RelyingParties
+import dev.nilsschlegel.sso.api.bytes
+import dev.nilsschlegel.sso.api.respondImage
 import dev.nilsschlegel.sso.api.toCurrent
 import dev.nilsschlegel.sso.app.profile.ChangePassword
 import dev.nilsschlegel.sso.app.profile.CompleteSetup
@@ -29,16 +32,11 @@ import dev.nilsschlegel.sso.app.profile.StartSession
 import dev.nilsschlegel.sso.app.profile.UpdateUser
 import dev.nilsschlegel.sso.domain.profile.PasskeyAssertion
 import io.github.nijasc.ktor.svelte.pathParameter
-import io.ktor.http.CacheControl
-import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.request.receive
-import io.ktor.server.response.cacheControl
-import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -54,7 +52,6 @@ const val SIGN_IN_RATE_LIMIT = "sign-in"
 
 private const val PASSKEY_TIMEOUT_MILLIS = 60_000
 private const val RELYING_PARTY_NAME = "Schlegel SSO"
-private const val AVATAR_MAX_AGE_SECONDS = 31_536_000
 private val PASSKEY_ALGORITHMS = listOf(-7, -8, -257)
 
 private val base64Url = Base64.getUrlEncoder().withoutPadding()
@@ -64,10 +61,6 @@ private fun ByteArray.toBase64Url(): String = base64Url.encodeToString(this)
 private fun String.fromBase64Url(field: String): ByteArray =
     runCatching { Base64.getUrlDecoder().decode(this) }.getOrNull()
         ?: throw ApiException(HttpStatusCode.BadRequest, "$field is not base64url.")
-
-private fun String.fromBase64(field: String): ByteArray =
-    runCatching { Base64.getDecoder().decode(substringAfter("base64,")) }.getOrNull()
-        ?: throw ApiException(HttpStatusCode.BadRequest, "$field is not base64.")
 
 private val clientDataFormat = Json { ignoreUnknownKeys = true }
 
@@ -124,13 +117,7 @@ fun Route.profileRoutes(
         }
         route("/{id}") {
             get { call.respond(feature.getProfile(call.pathParameter<Uuid>("id")).toPreview()) }
-            get("/avatar") {
-                val avatar = feature.getAvatar(call.pathParameter<Uuid>("id"))
-                call.response.cacheControl(CacheControl.MaxAge(AVATAR_MAX_AGE_SECONDS, visibility = CacheControl.Visibility.Public))
-                call.response.header("X-Content-Type-Options", "nosniff")
-                call.response.header("Content-Security-Policy", "default-src 'none'")
-                call.respondBytes(avatar.bytes, ContentType.parse(avatar.contentType))
-            }
+            get("/avatar") { call.respondImage(feature.getAvatar(call.pathParameter<Uuid>("id"))) }
             route("/auth") {
                 get("/method") {
                     val methods = feature.getSignInMethods(call.pathParameter<Uuid>("id"))
@@ -199,8 +186,8 @@ fun Route.profileRoutes(
             call.respond(feature.changePassword(sessions.profile(call), body.currentPassword, body.newPassword).toCurrent())
         }
         put("/avatar") {
-            val body = call.receive<AvatarUpload>()
-            call.respond(feature.setAvatar(sessions.profile(call), body.data.fromBase64("data")).toCurrent())
+            val body = call.receive<ImageUpload>()
+            call.respond(feature.setAvatar(sessions.profile(call), body.bytes()).toCurrent())
         }
         delete("/avatar") { call.respond(feature.removeAvatar(sessions.profile(call)).toCurrent()) }
         route("/passkeys") {

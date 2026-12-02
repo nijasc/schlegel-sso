@@ -45,7 +45,7 @@ data class CurrentProfile(
     val hasPassword: Boolean,
 )
 
-fun Profile.avatarUrl(): String? = avatarKey?.let { "/api/profiles/${id.value}/avatar?v=${it.substringAfterLast('/')}" }
+fun Profile.avatarUrl(): String? = versionedImageUrl("/api/profiles/${id.value}/avatar", avatarKey)
 
 fun Profile.toCurrent() = CurrentProfile(id.value, name, email, avatarUrl(), administrator, setupComplete, passwordHash != null)
 

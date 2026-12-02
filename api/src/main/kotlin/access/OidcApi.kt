@@ -17,6 +17,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.encodeURLParameter
+import io.ktor.http.formUrlEncode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
@@ -183,7 +184,11 @@ fun Route.oidcRoutes(
                         else ->
                             when (val outcome = feature.authorize(profile, check)) {
                                 is AuthorizationOutcome.Denied ->
-                                    call.respondRedirect("/denied?app=${outcome.app.name.encodeURLParameter()}")
+                                    call.respondRedirect(
+                                        "/denied?" +
+                                            listOfNotNull("app" to outcome.app.name, outcome.app.imageUrl()?.let { "image" to it })
+                                                .formUrlEncode(),
+                                    )
                                 is AuthorizationOutcome.Granted ->
                                     call.respondRedirect(
                                         redirectWith(

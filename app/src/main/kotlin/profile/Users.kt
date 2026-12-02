@@ -3,10 +3,10 @@ package dev.nilsschlegel.sso.app.profile
 import dev.nilsschlegel.sso.app.generatePassword
 import dev.nilsschlegel.sso.app.hashPassword
 import dev.nilsschlegel.sso.domain.DomainException
+import dev.nilsschlegel.sso.domain.ImageStore
 import dev.nilsschlegel.sso.domain.Profile
 import dev.nilsschlegel.sso.domain.ProfileId
 import dev.nilsschlegel.sso.domain.ProfileRepo
-import dev.nilsschlegel.sso.domain.profile.AvatarStore
 import dev.nilsschlegel.sso.domain.profile.PasskeyRepo
 import dev.nilsschlegel.sso.domain.profile.SessionRepo
 import kotlin.time.Clock
@@ -130,7 +130,7 @@ class ResetUser(
 
 class DeleteUser(
     private val profileRepo: ProfileRepo,
-    private val avatarStore: AvatarStore,
+    private val avatarStore: ImageStore,
 ) {
     operator fun invoke(
         actor: Profile,

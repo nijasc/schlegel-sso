@@ -4,11 +4,11 @@ import dev.nilsschlegel.sso.app.hashPassword
 import dev.nilsschlegel.sso.app.randomSecret
 import dev.nilsschlegel.sso.app.verifyPassword
 import dev.nilsschlegel.sso.domain.DomainException
+import dev.nilsschlegel.sso.domain.Image
+import dev.nilsschlegel.sso.domain.ImageStore
 import dev.nilsschlegel.sso.domain.Profile
 import dev.nilsschlegel.sso.domain.ProfileId
 import dev.nilsschlegel.sso.domain.ProfileRepo
-import dev.nilsschlegel.sso.domain.profile.Avatar
-import dev.nilsschlegel.sso.domain.profile.AvatarStore
 import dev.nilsschlegel.sso.domain.profile.PasskeyRepo
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -120,43 +120,25 @@ class ChangePassword(
 
 class SetAvatar(
     private val profileRepo: ProfileRepo,
-    private val avatarStore: AvatarStore,
+    private val avatarStore: ImageStore,
     private val clock: Clock = Clock.System,
 ) {
     operator fun invoke(
         profile: Profile,
         bytes: ByteArray,
     ): Profile {
-        if (bytes.size > MAX_AVATAR_BYTES) throw DomainException.Invalid("An avatar can be at most 1 MB.")
-        val contentType = imageType(bytes) ?: throw DomainException.Invalid("An avatar must be a PNG, JPEG or WebP image.")
+        val image = Image.of(bytes)
         val key = "avatars/${profile.id.value}/${randomSecret(12)}"
-        avatarStore.put(key, Avatar(bytes, contentType))
+        avatarStore.put(key, image)
         val updated = profileRepo.update(profile.copy(avatarKey = key, updatedAt = clock.now()))
         profile.avatarKey?.let(avatarStore::delete)
         return updated
-    }
-
-    companion object {
-        const val MAX_AVATAR_BYTES = 1024 * 1024
-
-        fun imageType(bytes: ByteArray): String? =
-            when {
-                bytes.startsWith(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) -> "image/png"
-                bytes.startsWith(0xFF, 0xD8, 0xFF) -> "image/jpeg"
-                bytes.size >= 12 &&
-                    bytes.startsWith(0x52, 0x49, 0x46, 0x46) &&
-                    bytes.copyOfRange(8, 12).contentEquals("WEBP".toByteArray()) -> "image/webp"
-                else -> null
-            }
-
-        private fun ByteArray.startsWith(vararg prefix: Int): Boolean =
-            size >= prefix.size && prefix.indices.all { this[it] == prefix[it].toByte() }
     }
 }
 
 class RemoveAvatar(
     private val profileRepo: ProfileRepo,
-    private val avatarStore: AvatarStore,
+    private val avatarStore: ImageStore,
     private val clock: Clock = Clock.System,
 ) {
     operator fun invoke(profile: Profile): Profile {
@@ -169,9 +151,9 @@ class RemoveAvatar(
 
 class GetAvatar(
     private val profileRepo: ProfileRepo,
-    private val avatarStore: AvatarStore,
+    private val avatarStore: ImageStore,
 ) {
-    operator fun invoke(id: Uuid): Avatar {
+    operator fun invoke(id: Uuid): Image {
         val key = profileRepo.require(id).avatarKey ?: throw DomainException.NotFound("This profile has no avatar.")
         return avatarStore.get(key) ?: throw DomainException.NotFound("This profile has no avatar.")
     }

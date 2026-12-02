@@ -12,11 +12,15 @@ import dev.nilsschlegel.sso.app.access.CreateGroup
 import dev.nilsschlegel.sso.app.access.DeleteApp
 import dev.nilsschlegel.sso.app.access.DeleteGroup
 import dev.nilsschlegel.sso.app.access.ExchangeCode
+import dev.nilsschlegel.sso.app.access.GetAppImage
 import dev.nilsschlegel.sso.app.access.GetUserInfo
 import dev.nilsschlegel.sso.app.access.ListApps
 import dev.nilsschlegel.sso.app.access.ListGrants
 import dev.nilsschlegel.sso.app.access.ListGroups
+import dev.nilsschlegel.sso.app.access.ListLaunchableApps
+import dev.nilsschlegel.sso.app.access.RemoveAppImage
 import dev.nilsschlegel.sso.app.access.RotateAppSecret
+import dev.nilsschlegel.sso.app.access.SetAppImage
 import dev.nilsschlegel.sso.app.access.SetGrant
 import dev.nilsschlegel.sso.app.access.UpdateApp
 import dev.nilsschlegel.sso.app.access.UpdateGroup
@@ -47,13 +51,13 @@ import dev.nilsschlegel.sso.app.profile.StartPasskeyRegistration
 import dev.nilsschlegel.sso.app.profile.StartPasskeySignIn
 import dev.nilsschlegel.sso.app.profile.StartSession
 import dev.nilsschlegel.sso.app.profile.UpdateUser
+import dev.nilsschlegel.sso.domain.ImageStore
 import dev.nilsschlegel.sso.domain.ProfileRepo
 import dev.nilsschlegel.sso.domain.access.AccessTokenRepo
 import dev.nilsschlegel.sso.domain.access.AppRepo
 import dev.nilsschlegel.sso.domain.access.GrantRepo
 import dev.nilsschlegel.sso.domain.access.GroupRepo
 import dev.nilsschlegel.sso.domain.access.TokenSigner
-import dev.nilsschlegel.sso.domain.profile.AvatarStore
 import dev.nilsschlegel.sso.domain.profile.PasskeyRepo
 import dev.nilsschlegel.sso.domain.profile.PasskeyVerifier
 import dev.nilsschlegel.sso.domain.profile.SessionRepo
@@ -75,7 +79,7 @@ class Wiring(
     sessionRepo: SessionRepo,
     passkeyRepo: PasskeyRepo,
     passkeyVerifier: PasskeyVerifier,
-    avatarStore: AvatarStore,
+    imageStore: ImageStore,
     groupRepo: GroupRepo,
     appRepo: AppRepo,
     grantRepo: GrantRepo,
@@ -93,7 +97,7 @@ class Wiring(
         ProfileFeature(
             listProfiles = ListProfiles(profileRepo),
             getProfile = GetProfile(profileRepo),
-            getAvatar = GetAvatar(profileRepo, avatarStore),
+            getAvatar = GetAvatar(profileRepo, imageStore),
             createOwner = CreateOwner(profileRepo),
             startSession = startSession,
             getSignInMethods = GetSignInMethods(profileRepo, passkeyRepo),
@@ -107,14 +111,17 @@ class Wiring(
             completeSetup = CompleteSetup(profileRepo, passkeyRepo),
             renameProfile = RenameProfile(profileRepo),
             changePassword = ChangePassword(profileRepo),
-            setAvatar = SetAvatar(profileRepo, avatarStore),
-            removeAvatar = RemoveAvatar(profileRepo, avatarStore),
+            setAvatar = SetAvatar(profileRepo, imageStore),
+            removeAvatar = RemoveAvatar(profileRepo, imageStore),
             listUsers = ListUsers(profileRepo, passkeyRepo),
             createUser = CreateUser(profileRepo),
             updateUser = UpdateUser(profileRepo, passkeyRepo),
             resetUser = ResetUser(profileRepo, passkeyRepo, sessionRepo),
-            deleteUser = DeleteUser(profileRepo, avatarStore),
+            deleteUser = DeleteUser(profileRepo, imageStore),
         )
+
+    private val claims = ClaimsBuilder(groupRepo, grantRepo)
+    private val codes = AuthorizationCodes()
 
     val access =
         AccessFeature(
@@ -124,15 +131,16 @@ class Wiring(
             deleteGroup = DeleteGroup(groupRepo),
             listApps = ListApps(appRepo),
             createApp = CreateApp(appRepo),
-            updateApp = UpdateApp(appRepo, grantRepo),
+            updateApp = UpdateApp(appRepo),
             rotateAppSecret = RotateAppSecret(appRepo),
-            deleteApp = DeleteApp(appRepo),
+            deleteApp = DeleteApp(appRepo, imageStore),
+            setAppImage = SetAppImage(appRepo, imageStore),
+            removeAppImage = RemoveAppImage(appRepo, imageStore),
+            getAppImage = GetAppImage(appRepo, imageStore),
+            listLaunchableApps = ListLaunchableApps(appRepo, claims),
             listGrants = ListGrants(groupRepo, grantRepo),
             setGrant = SetGrant(groupRepo, appRepo, grantRepo),
         )
-
-    private val claims = ClaimsBuilder(groupRepo, grantRepo)
-    private val codes = AuthorizationCodes()
 
     val oidc =
         OidcFeature(
@@ -150,7 +158,7 @@ class Wiring(
                 sessionRepo = SessionRepoImpl(),
                 passkeyRepo = PasskeyRepoImpl(),
                 passkeyVerifier = WebAuthnPasskeyVerifier(),
-                avatarStore = storage,
+                imageStore = storage,
                 groupRepo = GroupRepoImpl(),
                 appRepo = AppRepoImpl(),
                 grantRepo = GrantRepoImpl(),

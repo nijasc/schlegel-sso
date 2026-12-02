@@ -10,21 +10,28 @@ value class AppId(
     val value: Uuid,
 )
 
+enum class AppPermission {
+    USER,
+    ADMIN,
+    ;
+
+    val claim: String get() = name.lowercase()
+}
+
 data class App(
     val id: AppId,
     val name: String,
     val clientId: String,
     val secretHash: String,
     val redirectUris: List<String>,
-    val permissions: List<String>,
+    val launchUrl: String?,
+    val imageKey: String?,
     val createdAt: Instant,
 ) {
     override fun toString(): String = "App($clientId)"
 
     companion object {
         const val MAX_NAME_LENGTH = 64
-        const val MAX_PERMISSION_LENGTH = 64
-        private val PERMISSION = Regex("^[a-z0-9][a-z0-9_.:-]*$")
 
         fun validName(name: String): String {
             val trimmed = name.trim()
@@ -37,28 +44,35 @@ data class App(
         fun validRedirectUris(uris: List<String>): List<String> {
             val cleaned = uris.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
             if (cleaned.isEmpty()) throw DomainException.Invalid("An app needs at least one redirect URL.")
-            cleaned.forEach { uri ->
-                val parsed = runCatching { URI(uri) }.getOrNull()
-                val local = parsed?.host == "localhost" || parsed?.host == "127.0.0.1"
-                if (parsed == null ||
-                    parsed.fragment != null ||
-                    parsed.host.isNullOrEmpty() ||
-                    !(parsed.scheme == "https" || (parsed.scheme == "http" && local))
+            cleaned.forEach {
+                if (!isWebAddress(
+                        it,
+                        allowFragment = false,
+                    )
                 ) {
-                    throw DomainException.Invalid("$uri is not a valid redirect URL. Use https, or http for localhost.")
+                    throw DomainException.Invalid("$it is not a valid redirect URL. Use https, or http for localhost.")
                 }
             }
             return cleaned
         }
 
-        fun validPermissions(permissions: List<String>): List<String> {
-            val cleaned = permissions.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
-            cleaned.forEach {
-                if (it.length > MAX_PERMISSION_LENGTH || !PERMISSION.matches(it)) {
-                    throw DomainException.Invalid("$it is not a valid permission. Use lower case letters, digits and . _ : -")
-                }
+        fun validLaunchUrl(url: String?): String? {
+            val trimmed = url?.trim()?.ifEmpty { null } ?: return null
+            if (!isWebAddress(trimmed, allowFragment = true)) {
+                throw DomainException.Invalid("$trimmed is not a valid launch URL. Use https, or http for localhost.")
             }
-            return cleaned
+            return trimmed
+        }
+
+        private fun isWebAddress(
+            uri: String,
+            allowFragment: Boolean,
+        ): Boolean {
+            val parsed = runCatching { URI(uri) }.getOrNull() ?: return false
+            val local = parsed.host == "localhost" || parsed.host == "127.0.0.1"
+            return !parsed.host.isNullOrEmpty() &&
+                (allowFragment || parsed.fragment == null) &&
+                (parsed.scheme == "https" || (parsed.scheme == "http" && local))
         }
     }
 }
@@ -78,7 +92,7 @@ interface AppRepo {
 data class Grant(
     val groupId: GroupId,
     val appId: AppId,
-    val permissions: Set<String>,
+    val permissions: Set<AppPermission>,
 )
 
 interface GrantRepo {

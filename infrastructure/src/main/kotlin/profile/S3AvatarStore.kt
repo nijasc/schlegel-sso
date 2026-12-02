@@ -1,7 +1,7 @@
 package dev.nilsschlegel.sso.infrastructure.profile
 
-import dev.nilsschlegel.sso.domain.profile.Avatar
-import dev.nilsschlegel.sso.domain.profile.AvatarStore
+import dev.nilsschlegel.sso.domain.Image
+import dev.nilsschlegel.sso.domain.ImageStore
 import java.net.URI
 import java.net.URLEncoder
 import java.net.http.HttpClient
@@ -82,7 +82,7 @@ class S3Signer(
 class S3AvatarStore(
     private val settings: S3Settings,
     private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build(),
-) : AvatarStore {
+) : ImageStore {
     private val signer = S3Signer(settings.region, settings.accessKeyId, settings.secretAccessKey)
 
     fun ensureBucket() {
@@ -98,17 +98,17 @@ class S3AvatarStore(
 
     override fun put(
         key: String,
-        avatar: Avatar,
+        image: Image,
     ) {
-        val response = send("PUT", objectUri(key), avatar.bytes, avatar.contentType)
+        val response = send("PUT", objectUri(key), image.bytes, image.contentType)
         check(response.statusCode() in 200..299) { "Storing $key failed with ${response.statusCode()}" }
     }
 
-    override fun get(key: String): Avatar? {
+    override fun get(key: String): Image? {
         val response = send("GET", objectUri(key), ByteArray(0), null)
         if (response.statusCode() == 404) return null
         check(response.statusCode() in 200..299) { "Reading $key failed with ${response.statusCode()}" }
-        return Avatar(response.body(), response.headers().firstValue("content-type").orElse("application/octet-stream"))
+        return Image(response.body(), response.headers().firstValue("content-type").orElse("application/octet-stream"))
     }
 
     override fun delete(key: String) {

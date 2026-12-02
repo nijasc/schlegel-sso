@@ -1,20 +1,29 @@
 package dev.nilsschlegel.sso.api.access
 
+import dev.nilsschlegel.sso.api.ImageUpload
 import dev.nilsschlegel.sso.api.ProfileSessions
 import dev.nilsschlegel.sso.api.RelyingParties
+import dev.nilsschlegel.sso.api.bytes
+import dev.nilsschlegel.sso.api.respondImage
+import dev.nilsschlegel.sso.api.versionedImageUrl
 import dev.nilsschlegel.sso.app.access.AppWithSecret
 import dev.nilsschlegel.sso.app.access.CreateApp
 import dev.nilsschlegel.sso.app.access.CreateGroup
 import dev.nilsschlegel.sso.app.access.DeleteApp
 import dev.nilsschlegel.sso.app.access.DeleteGroup
+import dev.nilsschlegel.sso.app.access.GetAppImage
 import dev.nilsschlegel.sso.app.access.ListApps
 import dev.nilsschlegel.sso.app.access.ListGrants
 import dev.nilsschlegel.sso.app.access.ListGroups
+import dev.nilsschlegel.sso.app.access.ListLaunchableApps
+import dev.nilsschlegel.sso.app.access.RemoveAppImage
 import dev.nilsschlegel.sso.app.access.RotateAppSecret
+import dev.nilsschlegel.sso.app.access.SetAppImage
 import dev.nilsschlegel.sso.app.access.SetGrant
 import dev.nilsschlegel.sso.app.access.UpdateApp
 import dev.nilsschlegel.sso.app.access.UpdateGroup
 import dev.nilsschlegel.sso.domain.access.App
+import dev.nilsschlegel.sso.domain.access.AppPermission
 import dev.nilsschlegel.sso.domain.access.Grant
 import dev.nilsschlegel.sso.domain.access.Group
 import io.github.nijasc.ktor.svelte.Sensitive
@@ -48,23 +57,26 @@ data class GroupRequest(
     val members: List<Uuid> = emptyList(),
 )
 
+fun App.imageUrl(): String? = versionedImageUrl("/api/apps/${id.value}/image", imageKey)
+
 @Serializable
 data class AppDto(
     val id: Uuid,
     val name: String,
     val clientId: String,
     val redirectUris: List<String>,
-    val permissions: List<String>,
+    val launchUrl: String?,
+    val imageUrl: String?,
     val createdAt: Instant,
 )
 
-fun App.toDto() = AppDto(id.value, name, clientId, redirectUris, permissions, createdAt)
+fun App.toDto() = AppDto(id.value, name, clientId, redirectUris, launchUrl, imageUrl(), createdAt)
 
 @Serializable
 data class AppRequest(
     @JsonSchema.MinLength(1) @JsonSchema.MaxLength(App.MAX_NAME_LENGTH) val name: String,
     val redirectUris: List<String>,
-    val permissions: List<String> = emptyList(),
+    val launchUrl: String? = null,
 )
 
 @Serializable
@@ -76,9 +88,17 @@ data class AppSecretAnswer(
 fun AppWithSecret.toAnswer() = AppSecretAnswer(app.toDto(), secret)
 
 @Serializable
+data class LauncherApp(
+    val id: Uuid,
+    val name: String,
+    val imageUrl: String?,
+    val launchUrl: String,
+)
+
+@Serializable
 data class GrantDto(
     val appId: Uuid,
-    val permissions: List<String>,
+    val permissions: List<AppPermission>,
 )
 
 fun Grant.toDto() = GrantDto(appId.value, permissions.sorted())
@@ -86,7 +106,7 @@ fun Grant.toDto() = GrantDto(appId.value, permissions.sorted())
 @Serializable
 data class GrantRequest(
     val access: Boolean,
-    val permissions: List<String> = emptyList(),
+    val permissions: List<AppPermission> = emptyList(),
 )
 
 @Serializable
@@ -105,6 +125,10 @@ class AccessFeature(
     val updateApp: UpdateApp,
     val rotateAppSecret: RotateAppSecret,
     val deleteApp: DeleteApp,
+    val setAppImage: SetAppImage,
+    val removeAppImage: RemoveAppImage,
+    val getAppImage: GetAppImage,
+    val listLaunchableApps: ListLaunchableApps,
     val listGrants: ListGrants,
     val setGrant: SetGrant,
 )
@@ -114,6 +138,11 @@ fun Route.accessRoutes(
     relyingParties: RelyingParties,
     feature: AccessFeature,
 ) {
+    get("/api/apps/{id}/image") { call.respondImage(feature.getAppImage(call.pathParameter<Uuid>("id"))) }
+    get("/api/me/apps") {
+        val apps = feature.listLaunchableApps(sessions.profile(call))
+        call.respond(apps.map { LauncherApp(it.id.value, it.name, it.imageUrl(), it.launchUrl.orEmpty()) })
+    }
     route("/api/admin/groups") {
         get { call.respond(feature.listGroups(sessions.admin(call)).map { it.toDto() }) }
         post {
@@ -169,7 +198,7 @@ fun Route.accessRoutes(
             val body = call.receive<AppRequest>()
             call.respond(
                 HttpStatusCode.Created,
-                feature.createApp(sessions.admin(call), body.name, body.redirectUris, body.permissions).toAnswer(),
+                feature.createApp(sessions.admin(call), body.name, body.redirectUris, body.launchUrl).toAnswer(),
             )
         }
         route("/{id}") {
@@ -182,11 +211,16 @@ fun Route.accessRoutes(
                             call.pathParameter<Uuid>("id"),
                             body.name,
                             body.redirectUris,
-                            body.permissions,
+                            body.launchUrl,
                         ).toDto(),
                 )
             }
             post("/secret") { call.respond(feature.rotateAppSecret(sessions.admin(call), call.pathParameter<Uuid>("id")).toAnswer()) }
+            put("/image") {
+                val body = call.receive<ImageUpload>()
+                call.respond(feature.setAppImage(sessions.admin(call), call.pathParameter<Uuid>("id"), body.bytes()).toDto())
+            }
+            delete("/image") { call.respond(feature.removeAppImage(sessions.admin(call), call.pathParameter<Uuid>("id")).toDto()) }
             delete {
                 feature.deleteApp(sessions.admin(call), call.pathParameter<Uuid>("id"))
                 call.respond(HttpStatusCode.NoContent)
