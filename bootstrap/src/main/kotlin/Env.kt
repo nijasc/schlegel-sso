@@ -4,7 +4,7 @@ import java.io.File
 
 private val localEnv: Map<String, String> by lazy {
     generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { it.resolve(".env") }
+        .flatMap { sequenceOf(it.resolve(".env"), it.resolve("bootstrap/.env")) }
         .firstOrNull { it.isFile }
         ?.readLines()
         ?.filter { "=" in it && !it.trimStart().startsWith("#") }

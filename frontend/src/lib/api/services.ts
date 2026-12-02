@@ -1,8 +1,10 @@
 import { ApiError, request, type RequestOptions } from './client.js';
-import type { PasskeyOptions, PasskeyVerification, PasskeyVerifyResult, ProfilePreview } from './types.js';
+import type { PasskeyOptions, PasskeyVerification, PasskeyVerifyResult, ProfilePreview, ProfileRequest } from './types.js';
 
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
 export const profilesList = (options?: RequestOptions) => request<ProfilePreview[]>('GET', '/api/profiles', { ...options, operation: 'profiles.list' });
+/** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+export const profilesCreate = (body: ProfileRequest, options?: RequestOptions) => request<ProfilePreview>('POST', '/api/profiles', { ...options, body, operation: 'profiles.create' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
 export const profilesGet = (id: string | number, options?: RequestOptions) => request<ProfilePreview>('GET', `/api/profiles/${encodeURIComponent(id)}`, { ...options, operation: 'profiles.get' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
@@ -13,6 +15,8 @@ export const profilesAuthPasskeyLoginVerify = (id: string | number, body: Passke
 export const profiles = {
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
     list: profilesList,
+    /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
+    create: profilesCreate,
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
     get: profilesGet,
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */

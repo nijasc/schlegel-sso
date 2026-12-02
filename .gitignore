@@ -8,6 +8,7 @@ out/
 node_modules/
 .svelte-kit/
 .env
+bootstrap/.env
 .env.*
 !.env.example
 *.log

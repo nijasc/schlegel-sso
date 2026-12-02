@@ -19,8 +19,8 @@
             href={routes.home({ query: { profile: profile.id, callback: callback } })}
             class="flex border border-base-300 flex-row md:flex-col space-x-4 hover:scale-110 transition-all duration-300 md:space-x-0 md:space-y-3 p-4 shadow bg-base-200 text-center text-lg rounded-box md:w-fit w-full"
         >
-            <Avatar url={profile.avatarUrl} name={profile.name} />
-            <span>{profile.name}</span>
+            <Avatar profile={profile} />
+            <span>{profile.name} </span>
         </a>
     {/each}
 </div>

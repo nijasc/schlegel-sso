@@ -12,10 +12,14 @@ data class Profile(
     val avatarUrl: String?,
     val email: String,
     val permissions: List<Permission>,
-    val groups: List<GroupId>,
+    val administrator: Boolean,
     val createdAt: Instant,
     val updatedAt: Instant
 ) {
+    init {
+        require(name.length >= MIN_NAME_LENGTH) {"Name must be at least $MIN_NAME_LENGTH characters"}
+    }
+
     companion object {
         const val MAX_NAME_LENGTH = 64
         const val MIN_NAME_LENGTH = 3
@@ -23,18 +27,11 @@ data class Profile(
     }
 }
 
-@JvmInline
-value class GroupId(val value: Uuid)
-
-data class Group(
-    val id: GroupId,
+data class ProfileRequest(
     val name: String,
-    val color: String,
-    val icon: String,
-    val description: String,
-    val permissions: List<Permission>,
-    val createdAt: Instant,
-    val updatedAt: Instant
+    val avatarUrl: String?,
+    val email: String,
+    val password: String
 )
 
 enum class Permission {

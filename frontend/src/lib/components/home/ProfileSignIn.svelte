@@ -29,7 +29,7 @@
 </script>
 
 <div class="flex shadow flex-row space-x-4 p-4 bg-base-200 text-center text-lg rounded-box md:w-fit w-full">
-    <Avatar url={profile.avatarUrl} name={profile.name} />
+    <Avatar profile={profile} />
     <div class="flex flex-col space-y-2 w-64">
         <span class="text-2xl">Sign in as {profile.name}</span>
         {#if error}

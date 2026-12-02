@@ -6,6 +6,30 @@
     },
     "paths": {
         "/api/profiles": {
+            "post": {
+                "summary": "",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfilePreview"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "get": {
                 "summary": "",
                 "responses": {
@@ -123,7 +147,8 @@
                 "title": "ProfilePreview",
                 "required": [
                     "id",
-                    "name"
+                    "name",
+                    "admin"
                 ],
                 "properties": {
                     "id": {
@@ -138,6 +163,40 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "ProfileRequest": {
+                "type": "object",
+                "title": "ProfileRequest",
+                "required": [
+                    "name",
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 3
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "avatarUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "strong-password"
                     }
                 }
             },

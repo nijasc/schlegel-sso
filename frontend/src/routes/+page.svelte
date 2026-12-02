@@ -1,8 +1,7 @@
 <script lang="ts">
-    import type { PageProps } from './$types';
+    import type {PageProps} from './$types';
     import SelectProfile from '#lib/components/home/SelectProfile.svelte';
     import ProfileSignIn from '#lib/components/home/ProfileSignIn.svelte';
-    import ThemeToggle from '#components/ThemeToggle.svelte';
 
     let { data }: PageProps = $props();
 </script>
@@ -13,7 +12,4 @@
     {:else}
         <ProfileSignIn profile={data.profile} callback={data.callback} />
     {/if}
-    <div class="fixed bottom-4 left-4">
-        <ThemeToggle />
-    </div>
 </main>

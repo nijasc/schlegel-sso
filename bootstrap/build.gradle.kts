@@ -1,5 +1,6 @@
 import io.github.nijasc.ktor.svelte.gradle.DaisyTheme
 import io.github.nijasc.ktor.svelte.gradle.PackageManager
+import io.github.nijasc.ktor.svelte.gradle.tasks.SvelteGenerateMigrationsTask
 
 plugins {
     id("kotlin-conventions")
@@ -38,6 +39,9 @@ svelte {
     dev {
         openBrowser = false
     }
+    utils {
+        flyway()
+    }
     libraries {
         tailwind {
             typography()
@@ -54,6 +58,10 @@ svelte {
         routes()
         toasts()
     }
+}
+
+tasks.withType<SvelteGenerateMigrationsTask>().configureEach {
+    tableClasses.from(project(":infrastructure").layout.buildDirectory.dir("classes/kotlin/main"))
 }
 
 dependencies {

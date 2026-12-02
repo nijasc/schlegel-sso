@@ -136,5 +136,5 @@ export const routes = {
     home: link<typeof routeIds.home, QueryOf<(typeof import('../../routes/+page'))['_query']>>(routeIds.home),
     profile: link(routeIds.profile),
     profileId: link(routeIds.profileId, true),
-    profileCreate: link(routeIds.profileCreate)
+    profileCreate: link<typeof routeIds.profileCreate, QueryOf<(typeof import('../../routes/profile/create/+page'))['_query']>>(routeIds.profileCreate)
 };

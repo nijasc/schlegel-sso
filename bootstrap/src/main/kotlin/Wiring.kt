@@ -1,5 +1,6 @@
 package dev.nilsschlegel.sso
 
+import dev.nilsschlegel.sso.app.profile.CreateProfile
 import dev.nilsschlegel.sso.app.profile.GetAllProfiles
 import dev.nilsschlegel.sso.app.profile.GetProfileById
 import dev.nilsschlegel.sso.domain.profile.ProfileRepo
@@ -10,9 +11,10 @@ class Wiring(
 ) {
     val getAllProfiles: GetAllProfiles = GetAllProfiles(profileRepo)
     val getProfileById: GetProfileById = GetProfileById(profileRepo)
+    val createProfile: CreateProfile = CreateProfile(profileRepo)
 
     companion object {
-        fun inMemory(): Wiring = Wiring(
+        fun exposed(): Wiring = Wiring(
             profileRepo = ProfileRepoImpl()
         )
     }
