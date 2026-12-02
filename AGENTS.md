@@ -48,7 +48,7 @@ There are two features. `profile` holds sign-in, sessions, passkeys, avatars, se
 - `docker compose up -d` starts PostgreSQL and RustFS (S3 compatible). Both read `bootstrap/.env`.
 - Tables are Exposed `Table` objects in `infrastructure`. While the app is not deployed every schema change goes into
   `V1__update_schema.sql`: reset the volumes with `docker compose down -v`, delete the file and run `./gradlew generateMigrations`.
-- Avatars are stored in the S3 bucket (`S3_*` settings). On Railway the bucket is declared in `.railway/railway.ts`.
+- Avatars and app images are stored in the S3 bucket (`S3_*` settings) behind the shared `ImageStore` port. On Railway the bucket is declared in `.railway/railway.ts`.
 
 ## Authentication
 
@@ -63,7 +63,8 @@ There are two features. `profile` holds sign-in, sessions, passkeys, avatars, se
 
 - Endpoints: `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`, `/oauth/jwks`.
 - Authorization code flow with optional PKCE (S256), client secrets via basic or post. ID tokens are RS256; the key is created on first use and kept in the database.
-- A profile may use an app when one of its groups has a grant for it. The `roles` claim holds the granted app permissions, `groups` the group names.
+- A profile may use an app when one of its groups has a grant for it. Permissions are the fixed `AppPermission` enum (`USER`, `ADMIN`); the `roles` claim holds the granted ones in lower case, `groups` the group names.
+- Apps can have an image and a launch URL. Apps with a launch URL the profile may use appear under Your apps on the profile page.
 - `PUBLIC_URL` is the issuer. Without it the requested host is used.
 
 ## Commands
