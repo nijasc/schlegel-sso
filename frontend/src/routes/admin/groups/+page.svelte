@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { api, type AppDto, type GrantDto, type GroupDto, type UserSummary } from '#api';
+    import { api, Permissions, type AppDto, type GrantDto, type GroupDto, type UserSummary } from '#api';
     import Icon from '#icon';
     import { confirmed } from '#lib/ktor-svelte/confirm.ts';
     import { toast } from '#lib/ktor-svelte/toasts.ts';
     import Avatar from '#lib/components/common/Avatar.svelte';
+    import AppIcon from '#lib/components/common/AppIcon.svelte';
     import { onMount } from 'svelte';
     import { flip } from 'svelte/animate';
     import { fade, slide } from 'svelte/transition';
@@ -16,6 +17,11 @@
     let draftName = $state('');
     let draftMembers = $state<string[]>([]);
     let newName = $state('');
+
+    const permissionChoices = [
+        { value: Permissions.USER, label: 'User' },
+        { value: Permissions.ADMIN, label: 'Admin' }
+    ];
 
     onMount(async () => {
         [groups, users, apps] = await Promise.all([api.admin.getGroups(), api.admin.getUsers(), api.admin.getApps()]);
@@ -66,14 +72,14 @@
         return grants.find((it) => it.appId === app.id);
     }
 
-    async function setGrant(group: GroupDto, app: AppDto, access: boolean, permissions: string[]) {
+    async function setGrant(group: GroupDto, app: AppDto, access: boolean, permissions: Permissions[]) {
         await api.admin.putGroupsGrants(group.id, app.id, { access, permissions });
         grants = access
             ? [...grants.filter((it) => it.appId !== app.id), { appId: app.id, permissions }]
             : grants.filter((it) => it.appId !== app.id);
     }
 
-    function togglePermission(group: GroupDto, app: AppDto, permission: string) {
+    function togglePermission(group: GroupDto, app: AppDto, permission: Permissions) {
         const current = grantOf(app)?.permissions ?? [];
         const next = current.includes(permission)
             ? current.filter((it) => it !== permission)
@@ -148,21 +154,23 @@
                                         type="checkbox"
                                         class="toggle toggle-sm"
                                         checked={!!grant}
-                                        onchange={(event) => setGrant(group, app, event.currentTarget.checked, [])}
+                                        onchange={(event) =>
+                                            setGrant(group, app, event.currentTarget.checked, [Permissions.USER])}
                                     />
+                                    <AppIcon url={app.imageUrl} name={app.name} />
                                     <span class="flex-1">{app.name}</span>
                                 </label>
-                                {#if grant && app.permissions.length > 0}
+                                {#if grant}
                                     <div class="flex flex-wrap gap-2 pl-12" transition:slide={{ duration: 200 }}>
-                                        {#each app.permissions as permission (permission)}
+                                        {#each permissionChoices as choice (choice.value)}
                                             <button
                                                 class="badge cursor-pointer transition-colors duration-200"
-                                                class:badge-primary={grant.permissions.includes(permission)}
-                                                class:badge-ghost={!grant.permissions.includes(permission)}
-                                                onclick={() => togglePermission(group, app, permission)}
-                                                aria-pressed={grant.permissions.includes(permission)}
+                                                class:badge-primary={grant.permissions.includes(choice.value)}
+                                                class:badge-ghost={!grant.permissions.includes(choice.value)}
+                                                onclick={() => togglePermission(group, app, choice.value)}
+                                                aria-pressed={grant.permissions.includes(choice.value)}
                                             >
-                                                {permission}
+                                                {choice.label}
                                             </button>
                                         {/each}
                                     </div>

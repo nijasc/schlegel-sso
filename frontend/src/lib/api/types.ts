@@ -35,7 +35,8 @@ export interface AppDto {
     name: string;
     clientId: string;
     redirectUris: string[];
-    permissions: string[];
+    launchUrl?: string | null;
+    imageUrl?: string | null;
     createdAt: IsoDateTime;
 }
 
@@ -45,7 +46,8 @@ export const AppDto = {
         name: '',
         clientId: '',
         redirectUris: [],
-        permissions: [],
+        launchUrl: null,
+        imageUrl: null,
         createdAt: '' as IsoDateTime,
     }),
     bounds: {
@@ -56,14 +58,14 @@ export const AppDto = {
 export interface AppRequest {
     name: string;
     redirectUris: string[];
-    permissions?: string[];
+    launchUrl?: string | null;
 }
 
 export const AppRequest = {
     empty: (): AppRequest => ({
         name: '',
         redirectUris: [],
-        permissions: [],
+        launchUrl: null,
     }),
     bounds: {
         name: { required: true, minlength: 1, maxlength: 64, autocomplete: 'name' },
@@ -88,16 +90,6 @@ export const AppSecretAnswer = {
     empty: (): AppSecretAnswer => ({
         app: AppDto.empty(),
         clientSecret: '',
-    }),
-};
-
-export interface AvatarUpload {
-    data: string;
-}
-
-export const AvatarUpload = {
-    empty: (): AvatarUpload => ({
-        data: '',
     }),
 };
 
@@ -129,7 +121,7 @@ export const CurrentProfile = {
 
 export interface GrantDto {
     appId: string;
-    permissions: string[];
+    permissions: Permissions[];
 }
 
 export const GrantDto = {
@@ -141,7 +133,7 @@ export const GrantDto = {
 
 export interface GrantRequest {
     access: boolean;
-    permissions?: string[];
+    permissions?: Permissions[];
 }
 
 export const GrantRequest = {
@@ -192,6 +184,16 @@ export const GroupRequest = {
     },
 };
 
+export interface ImageUpload {
+    data: string;
+}
+
+export const ImageUpload = {
+    empty: (): ImageUpload => ({
+        data: '',
+    }),
+};
+
 export interface IssuedPasswordAnswer {
     user: UserSummary;
     password: string;
@@ -208,6 +210,25 @@ export const IssuedPasswordAnswer = {
 };
 
 export type JsonElement = Record<string, unknown>;
+
+export interface LauncherApp {
+    id: string;
+    name: string;
+    imageUrl?: string | null;
+    launchUrl: string;
+}
+
+export const LauncherApp = {
+    empty: (): LauncherApp => ({
+        id: '',
+        name: '',
+        imageUrl: null,
+        launchUrl: '',
+    }),
+    bounds: {
+        name: { autocomplete: 'name' },
+    },
+};
 
 export interface NameChange {
     name: string;
@@ -439,6 +460,15 @@ export const PasswordSignIn = {
         password: { autocomplete: 'current-password', type: 'password' },
     },
 };
+
+export const Permissions = {
+    USER: 'USER',
+    ADMIN: 'ADMIN',
+} as const;
+
+export type Permissions = (typeof Permissions)[keyof typeof Permissions];
+
+export const PermissionsLength = { min: 4, max: 5 } as const;
 
 export interface ProfilePreview {
     id: string;

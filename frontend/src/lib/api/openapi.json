@@ -120,6 +120,67 @@
                 }
             }
         },
+        "/api/admin/apps/{id}/image": {
+            "put": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ImageUpload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/apps/{id}/secret": {
             "post": {
                 "summary": "",
@@ -437,6 +498,41 @@
                 }
             }
         },
+        "/api/apps/{id}/image": {
+            "get": {
+                "summary": "",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/me/apps": {
+            "get": {
+                "summary": "",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LauncherApp"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/avatar": {
             "put": {
                 "summary": "",
@@ -444,7 +540,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/AvatarUpload"
+                                "$ref": "#/components/schemas/ImageUpload"
                             }
                         }
                     }
@@ -846,27 +942,7 @@
                             "type": "string"
                         }
                     }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "headers": {
-                            "X-Content-Type-Options": {
-                                "content": {
-                                    "text/plain": {}
-                                }
-                            },
-                            "Content-Security-Policy": {
-                                "content": {
-                                    "text/plain": {}
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/octet-stream": {}
-                        }
-                    }
-                }
+                ]
             }
         },
         "/api/session": {
@@ -1128,9 +1204,9 @@
                     }
                 }
             },
-            "AvatarUpload": {
+            "ImageUpload": {
                 "type": "object",
-                "title": "AvatarUpload",
+                "title": "ImageUpload",
                 "required": [
                     "data"
                 ],
@@ -1244,6 +1320,33 @@
                     },
                     "response": {
                         "$ref": "#/components/schemas/PasskeyAttestationResponse"
+                    }
+                }
+            },
+            "LauncherApp": {
+                "type": "object",
+                "title": "LauncherApp",
+                "required": [
+                    "id",
+                    "name",
+                    "launchUrl"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "imageUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "launchUrl": {
+                        "type": "string"
                     }
                 }
             },
@@ -1386,7 +1489,11 @@
                     "permissions": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "USER",
+                                "ADMIN"
+                            ]
                         }
                     }
                 }
@@ -1404,7 +1511,11 @@
                     "permissions": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "USER",
+                                "ADMIN"
+                            ]
                         }
                     }
                 }
@@ -1417,7 +1528,6 @@
                     "name",
                     "clientId",
                     "redirectUris",
-                    "permissions",
                     "createdAt"
                 ],
                 "properties": {
@@ -1437,11 +1547,17 @@
                             "type": "string"
                         }
                     },
-                    "permissions": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
+                    "launchUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "imageUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "createdAt": {
                         "type": "string",
@@ -1484,11 +1600,11 @@
                             "type": "string"
                         }
                     },
-                    "permissions": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
+                    "launchUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },

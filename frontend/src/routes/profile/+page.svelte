@@ -1,7 +1,7 @@
 <script lang="ts">
     import { routes } from '#routes';
     import { goto } from '$app/navigation';
-    import { api, currentUser, PasswordChange, type PasskeyInfo } from '#api';
+    import { api, currentUser, PasswordChange, type LauncherApp, type PasskeyInfo } from '#api';
     import Field from '#components/Field.svelte';
     import PasswordStrength from '#components/PasswordStrength.svelte';
     import { formState } from '#lib/api/form-state.svelte.ts';
@@ -9,6 +9,7 @@
     import { confirmed } from '#lib/ktor-svelte/confirm.ts';
     import { toast } from '#lib/ktor-svelte/toasts.ts';
     import AvatarPicker from '#lib/components/common/AvatarPicker.svelte';
+    import AppIcon from '#lib/components/common/AppIcon.svelte';
     import { passkeyError, registerPasskey } from '#lib/passkey.ts';
     import { requireUser } from '#lib/session.ts';
     import { onMount } from 'svelte';
@@ -17,6 +18,7 @@
 
     let user = $derived(currentUser.user);
     let passkeys = $state<PasskeyInfo[]>([]);
+    let apps = $state<LauncherApp[]>([]);
     let name = $state('');
     let editingName = $state(false);
     let busy = $state(false);
@@ -28,7 +30,7 @@
         const loaded = await requireUser();
         if (!loaded) return;
         name = loaded.name;
-        passkeys = await api.me.getPasskeys();
+        [passkeys, apps] = await Promise.all([api.me.getPasskeys(), api.me.getApps()]);
     });
 
     async function saveName(event: SubmitEvent) {
@@ -115,6 +117,23 @@
                 {/if}
                 <span class="text-sm text-base-content/60">{user.email}</span>
             </div>
+
+            {#if apps.length > 0}
+                <section class="flex flex-col space-y-2 rounded-box bg-base-200 p-4 shadow" in:fade={{ duration: 200 }}>
+                    <span class="text-lg">Your apps</span>
+                    <div class="grid grid-cols-3 gap-3 md:grid-cols-4">
+                        {#each apps as app (app.id)}
+                            <a
+                                href={app.launchUrl}
+                                class="flex flex-col items-center space-y-2 rounded-box bg-base-300 p-3 text-center shadow transition-all duration-300 hover:scale-105"
+                            >
+                                <AppIcon url={app.imageUrl} name={app.name} size="large" />
+                                <span class="w-full truncate text-sm">{app.name}</span>
+                            </a>
+                        {/each}
+                    </div>
+                </section>
+            {/if}
 
             <section class="flex flex-col space-y-2 rounded-box bg-base-200 p-4 shadow">
                 <div class="flex flex-row items-center justify-between">

@@ -1,5 +1,5 @@
 import { ApiError, request, type RequestOptions } from './client.js';
-import type { AppDto, AppRequest, AppSecretAnswer, AvatarUpload, CurrentProfile, GrantDto, GrantRequest, GroupDto, GroupRequest, IssuedPasswordAnswer, NameChange, OidcInfo, OwnerRequest, PasskeyInfo, PasskeyOptions, PasskeyRegistration, PasskeyRegistrationOptions, PasskeyVerification, PasswordChange, PasswordSignIn, ProfilePreview, SignInMethodsAnswer, UserRequest, UserSummary } from './types.js';
+import type { AppDto, AppRequest, AppSecretAnswer, CurrentProfile, GrantDto, GrantRequest, GroupDto, GroupRequest, ImageUpload, IssuedPasswordAnswer, LauncherApp, NameChange, OidcInfo, OwnerRequest, PasskeyInfo, PasskeyOptions, PasskeyRegistration, PasskeyRegistrationOptions, PasskeyVerification, PasswordChange, PasswordSignIn, ProfilePreview, SignInMethodsAnswer, UserRequest, UserSummary } from './types.js';
 
 /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
 export const adminGetApps = (options?: RequestOptions) => request<AppDto[]>('GET', '/api/admin/apps', { ...options, operation: 'admin.getApps' });
@@ -11,6 +11,10 @@ export const adminGetAppsOidc = (options?: RequestOptions) => request<OidcInfo>(
 export const adminPutApps = (id: string | number, body: AppRequest, options?: RequestOptions) => request<AppDto>('PUT', `/api/admin/apps/${encodeURIComponent(id)}`, { ...options, body, operation: 'admin.putApps' });
 /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
 export const adminDeleteApps = (id: string | number, options?: RequestOptions) => request<void>('DELETE', `/api/admin/apps/${encodeURIComponent(id)}`, { ...options, operation: 'admin.deleteApps' });
+/** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+export const adminPutAppsImage = (id: string | number, body: ImageUpload, options?: RequestOptions) => request<AppDto>('PUT', `/api/admin/apps/${encodeURIComponent(id)}/image`, { ...options, body, operation: 'admin.putAppsImage' });
+/** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+export const adminDeleteAppsImage = (id: string | number, options?: RequestOptions) => request<AppDto>('DELETE', `/api/admin/apps/${encodeURIComponent(id)}/image`, { ...options, operation: 'admin.deleteAppsImage' });
 /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
 export const adminAppsSecret = (id: string | number, options?: RequestOptions) => request<AppSecretAnswer>('POST', `/api/admin/apps/${encodeURIComponent(id)}/secret`, { ...options, operation: 'admin.appsSecret' });
 /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
@@ -48,6 +52,10 @@ export const admin = {
     /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
     deleteApps: adminDeleteApps,
     /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+    putAppsImage: adminPutAppsImage,
+    /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+    deleteAppsImage: adminDeleteAppsImage,
+    /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
     appsSecret: adminAppsSecret,
     /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
     getGroups: adminGetGroups,
@@ -73,8 +81,18 @@ export const admin = {
     usersReset: adminUsersReset,
 };
 
+/** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+export const appsGetImage = (id: string | number, options?: RequestOptions) => request<unknown>('GET', `/api/apps/${encodeURIComponent(id)}/image`, { ...options, operation: 'apps.getImage' });
+
+export const apps = {
+    /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+    getImage: appsGetImage,
+};
+
+/** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+export const meGetApps = (options?: RequestOptions) => request<LauncherApp[]>('GET', '/api/me/apps', { ...options, operation: 'me.getApps' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
-export const mePutAvatar = (body: AvatarUpload, options?: RequestOptions) => request<CurrentProfile>('PUT', '/api/me/avatar', { ...options, body, operation: 'me.putAvatar' });
+export const mePutAvatar = (body: ImageUpload, options?: RequestOptions) => request<CurrentProfile>('PUT', '/api/me/avatar', { ...options, body, operation: 'me.putAvatar' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
 export const meDeleteAvatar = (options?: RequestOptions) => request<CurrentProfile>('DELETE', '/api/me/avatar', { ...options, operation: 'me.deleteAvatar' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
@@ -93,6 +111,8 @@ export const mePutPassword = (body: PasswordChange, options?: RequestOptions) =>
 export const meSetup = (body: NameChange, options?: RequestOptions) => request<CurrentProfile>('POST', '/api/me/setup', { ...options, body, operation: 'me.setup' });
 
 export const me = {
+    /** @see dev/nilsschlegel/sso/api/access/AccessApi.kt */
+    getApps: meGetApps,
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
     putAvatar: mePutAvatar,
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
@@ -128,7 +148,7 @@ export const profilesAuthPasskeyLoginVerify = (id: string | number, body: Passke
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
 export const profilesAuthPassword = (id: string | number, body: PasswordSignIn, options?: RequestOptions) => request<CurrentProfile>('POST', `/api/profiles/${encodeURIComponent(id)}/auth/password`, { ...options, body, operation: 'profiles.authPassword' });
 /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
-export const profilesGetAvatar = (id: string | number, options?: RequestOptions) => request<string>('GET', `/api/profiles/${encodeURIComponent(id)}/avatar`, { ...options, operation: 'profiles.getAvatar' });
+export const profilesGetAvatar = (id: string | number, options?: RequestOptions) => request<unknown>('GET', `/api/profiles/${encodeURIComponent(id)}/avatar`, { ...options, operation: 'profiles.getAvatar' });
 
 export const profiles = {
     /** @see dev/nilsschlegel/sso/api/profile/ProfileApi.kt */
@@ -167,7 +187,7 @@ export function isApiError<K extends keyof ApiErrors>(error: unknown, operation:
     return error instanceof ApiError && error.operation === operation && (errorStatuses[operation] ?? []).includes(error.status);
 }
 
-export const api = { admin, me, profiles, session };
+export const api = { admin, apps, me, profiles, session };
 
 function bindFetch<T extends object>(target: T, fetch: typeof globalThis.fetch): T {
     const bound: Record<string, unknown> = {};

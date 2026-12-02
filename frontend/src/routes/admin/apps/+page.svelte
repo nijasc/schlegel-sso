@@ -2,6 +2,7 @@
     import { api, type AppDto, type AppSecretAnswer, type OidcInfo } from '#api';
     import Icon from '#icon';
     import { confirmed } from '#lib/ktor-svelte/confirm.ts';
+    import AppImagePicker from '#lib/components/admin/AppImagePicker.svelte';
     import Dialog from '#lib/components/common/Dialog.svelte';
     import Secret from '#lib/components/common/Secret.svelte';
     import { onMount } from 'svelte';
@@ -14,7 +15,7 @@
     let formOpen = $state(false);
     let name = $state('');
     let redirectUris = $state('');
-    let permissions = $state('');
+    let launchUrl = $state('');
     let secret = $state<AppSecretAnswer | null>(null);
     let secretOpen = $state(false);
 
@@ -26,7 +27,7 @@
         editing = app;
         name = app?.name ?? '';
         redirectUris = app?.redirectUris.join('\n') ?? '';
-        permissions = app?.permissions.join(' ') ?? '';
+        launchUrl = app?.launchUrl ?? '';
         formOpen = true;
     }
 
@@ -35,19 +36,22 @@
         secretOpen = true;
     }
 
+    function replace(app: AppDto) {
+        apps = apps.map((it) => (it.id === app.id ? app : it));
+    }
+
     function request() {
         return {
             name,
             redirectUris: redirectUris.split(/\s+/).filter(Boolean),
-            permissions: permissions.split(/[\s,]+/).filter(Boolean)
+            launchUrl: launchUrl.trim() || null
         };
     }
 
     async function save(event: SubmitEvent) {
         event.preventDefault();
         if (editing) {
-            const saved = await api.admin.putApps(editing.id, request());
-            apps = apps.map((it) => (it.id === saved.id ? saved : it));
+            replace(await api.admin.putApps(editing.id, request()));
         } else {
             const created = await api.admin.apps(request());
             apps = [...apps, created.app].sort((a, b) => a.name.localeCompare(b.name));
@@ -90,10 +94,21 @@
         </button>
     </div>
     {#each apps as app (app.id)}
-        <div class="flex flex-col space-y-2 rounded-box bg-base-200 p-3 shadow" animate:flip={{ duration: 250 }}>
+        <div class="flex flex-col space-y-3 rounded-box bg-base-200 p-3 shadow" animate:flip={{ duration: 250 }}>
             <div class="flex flex-row items-center space-x-3">
-                <Icon name="AppWindow" size={16} />
-                <span class="flex-1">{app.name}</span>
+                <div class="flex flex-1 flex-col overflow-hidden">
+                    <span class="truncate text-lg">{app.name}</span>
+                    {#if app.launchUrl}
+                        <a
+                            href={app.launchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="truncate text-sm text-base-content/60 underline"
+                        >
+                            {app.launchUrl}
+                        </a>
+                    {/if}
+                </div>
                 <button
                     class="btn btn-ghost btn-sm btn-square"
                     onclick={() => openForm(app)}
@@ -116,12 +131,8 @@
                     <Icon name="Trash" size={16} />
                 </button>
             </div>
+            <AppImagePicker {app} onchange={replace} />
             <Secret label="Client ID" value={app.clientId} />
-            <div class="flex flex-wrap gap-1">
-                {#each app.permissions as permission (permission)}
-                    <span class="badge badge-ghost badge-sm">{permission}</span>
-                {/each}
-            </div>
         </div>
     {:else}
         <span class="text-sm text-base-content/60">
@@ -147,9 +158,11 @@
             <span class="text-xs text-base-content/60">One per line.</span>
         </label>
         <label class="flex flex-col space-y-1">
-            <span class="text-sm">Permissions</span>
-            <input class="input w-full" bind:value={permissions} placeholder="admin user" />
-            <span class="text-xs text-base-content/60">Sent to the app in the roles claim. Separate with spaces.</span>
+            <span class="text-sm">Launch URL</span>
+            <input class="input w-full" type="url" bind:value={launchUrl} placeholder="https://jellyfin.example.com" />
+            <span class="text-xs text-base-content/60">
+                Shown in Your apps on the profile page. Leave empty to hide it.
+            </span>
         </label>
     </form>
     {#snippet actions()}
