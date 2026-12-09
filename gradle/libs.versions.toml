@@ -1,7 +1,7 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ktor = "3.6.2"
-ktor-svelte = "1.10.4"
+ktor-svelte = "1.11.0"
 logback = "1.6.8"
 ktlint = "14.2.0"
 ideaExt = "1.4.1"
@@ -12,7 +12,7 @@ exposed = "1.6.1"
 hikari = "7.1.0"
 postgresql = "42.7.15"
 flyway = "13.13.0"
-webauthn4j = "0.31.11.RELEASE"
+webauthn4j = "0.32.1.RELEASE"
 
 [libraries]
 webauthn4j-core = { module = "com.webauthn4j:webauthn4j-core", version.ref = "webauthn4j" }
